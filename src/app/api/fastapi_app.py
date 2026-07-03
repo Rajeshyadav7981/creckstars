@@ -349,7 +349,7 @@ async def root():
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
-<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats, leaderboards and community. Free on Google Play."/>
+<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats and leaderboards. Free on Google Play."/>
 <meta name="theme-color" content="#010006"/>
 <link rel="icon" type="image/png" href="/favicon.png"/>
 <link rel="apple-touch-icon" href="/logo.png"/>
@@ -380,7 +380,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 .hero{{padding:60px 0 80px;text-align:center;position:relative}}
 .hero::before{{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:820px;height:520px;background:radial-gradient(ellipse at center,rgba(30,136,229,.22) 0%,transparent 62%);pointer-events:none;z-index:0}}
 .hero > *{{position:relative;z-index:1}}
-.hero-logo{{width:112px;height:112px;border-radius:26px;margin-bottom:26px;box-shadow:0 20px 50px rgba(30,136,229,.4)}}
+.hero-logo{{display:block;width:120px;height:120px;border-radius:27px;margin:0 auto 26px;box-shadow:0 20px 55px rgba(30,136,229,.45)}}
 .badge{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#42A5F5;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;margin-bottom:24px}}
 .badge .dot{{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}}
 .hero h1{{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#fff;margin-bottom:20px}}
@@ -500,7 +500,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="stat"><div class="n">&#127951;</div><div class="l">Live Scoring</div></div>
     <div class="stat"><div class="n">&#127942;</div><div class="l">Tournaments</div></div>
     <div class="stat"><div class="n">&#128200;</div><div class="l">Player Stats</div></div>
-    <div class="stat"><div class="n">&#128101;</div><div class="l">Community</div></div>
+    <div class="stat"><div class="n">&#129351;</div><div class="l">Leaderboards</div></div>
   </div>
 </div>
 
@@ -539,9 +539,9 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
         <div class="d">Orange Cap (runs), Purple Cap (wickets), strike rate, economy, best bowling, best batting &mdash; tournament-wide rankings live.</div>
       </div>
       <div class="f">
-        <div class="ic">&#128172;</div>
-        <div class="t">Community</div>
-        <div class="d">Share match highlights, post polls, follow friends and discuss the game. Built-in cricket social feed.</div>
+        <div class="ic">&#128279;</div>
+        <div class="t">Share Anywhere</div>
+        <div class="d">Share a live match or scorecard link to WhatsApp or Telegram &mdash; friends follow ball-by-ball in their browser, no install needed.</div>
       </div>
       <div class="f">
         <div class="ic">&#128225;</div>
@@ -549,9 +549,9 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
         <div class="d">Real-time score sync via WebSocket. Everyone watching sees the same ball at the same time &mdash; no refresh needed.</div>
       </div>
       <div class="f">
-        <div class="ic">&#128190;</div>
-        <div class="t">Offline Scoring</div>
-        <div class="d">Lost network? Keep scoring. Changes sync automatically when you&rsquo;re back online. Never miss a ball.</div>
+        <div class="ic">&#127919;</div>
+        <div class="t">Shot Zones</div>
+        <div class="d">Tag where every run is scored to map a batter&rsquo;s scoring areas &mdash; richer analysis than plain numbers.</div>
       </div>
       <div class="f">
         <div class="ic">&#128274;</div>
@@ -624,8 +624,8 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
         <div class="a">Currently Android only. iOS version is on the roadmap &mdash; stay tuned.</div>
       </div>
       <div class="q">
-        <div class="t">Do I need the internet to score?</div>
-        <div class="a">No. Scoring works offline &mdash; everything syncs the moment you reconnect. Perfect for grounds with poor signal.</div>
+        <div class="t">Can friends watch my match live?</div>
+        <div class="a">Yes. Share a match link and anyone can follow the score ball-by-ball in real time &mdash; in the app or right in their browser, no install or scoring access needed.</div>
       </div>
       <div class="q">
         <div class="t">Can I run a full tournament?</div>
