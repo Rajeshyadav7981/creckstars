@@ -98,6 +98,9 @@ async def refresh_token(request: Request, session: AsyncSession = Depends(get_as
         user_id = payload.get("sub")
         if not user_id:
             raise HTTPException(status_code=401, detail="Invalid token")
+        from src.utils.security import _token_revoked
+        if await _token_revoked(int(user_id), payload):
+            raise HTTPException(status_code=401, detail="Session expired, please sign in again")
         user = await UserRepository.get_by_id(session, int(user_id))
         if not user:
             raise HTTPException(status_code=401, detail="User not found")
@@ -513,6 +516,9 @@ async def reset_password(
             await r.delete(f"user:{user.id}")
     except Exception as _e:
         logger.warning("User cache invalidate failed", extra={"extra_data": {"user_id": user.id, "error": str(_e)}})
+
+    from src.utils.security import revoke_tokens_for_user
+    await revoke_tokens_for_user(user.id)
 
     logger.info(
         "Password reset",

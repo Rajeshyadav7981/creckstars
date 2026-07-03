@@ -125,6 +125,7 @@ def create_access_token(data: dict, expires_delta: timedelta | None = None) -> s
     expire = datetime.now(timezone.utc) + (expires_delta or timedelta(minutes=30))
     to_encode.update({
         "exp": expire,
+        "iat": datetime.now(timezone.utc),
         "type": "access",
         "jti": uuid.uuid4().hex,  # Unique token ID for revocation support
     })
@@ -137,10 +138,45 @@ def create_refresh_token(user_id: int) -> str:
     to_encode = {
         "sub": str(user_id),
         "exp": expire,
+        "iat": datetime.now(timezone.utc),
         "type": "refresh",
         "jti": uuid.uuid4().hex,  # Unique token ID for revocation support
     }
     return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
+
+def _revoke_key(user_id: int) -> str:
+    return f"revoke_before:{user_id}"
+
+
+async def revoke_tokens_for_user(user_id: int) -> None:
+    """Invalidate every token issued before now for this user. Called on account
+    deletion and password reset so old sessions can't keep acting."""
+    try:
+        from src.database.redis.redis_client import redis_client
+        r = await redis_client.get_client()
+        if r:
+            ttl = (REFRESH_TOKEN_EXPIRE_MINUTES + 60) * 60
+            await r.setex(_revoke_key(user_id), ttl, int(datetime.now(timezone.utc).timestamp()))
+    except Exception:
+        pass
+
+
+async def _token_revoked(user_id: int, payload: dict) -> bool:
+    try:
+        from src.database.redis.redis_client import redis_client
+        r = await redis_client.get_client()
+        if not r:
+            return False
+        cutoff = await r.get(_revoke_key(user_id))
+        if not cutoff:
+            return False
+        iat = payload.get("iat")
+        if iat is None:
+            return True
+        return int(iat) < int(cutoff)
+    except Exception:
+        return False
 
 
 async def get_current_user(
@@ -163,6 +199,9 @@ async def get_current_user(
         if not user_id:
             raise credentials_exception
     except JWTError:
+        raise credentials_exception
+
+    if await _token_revoked(user_id, payload):
         raise credentials_exception
 
     import json as _json

@@ -285,6 +285,9 @@ class AuthService:
         except Exception:
             pass
 
+        from src.utils.security import revoke_tokens_for_user
+        await revoke_tokens_for_user(user_id)
+
     @staticmethod
     async def login(
         session: AsyncSession,
