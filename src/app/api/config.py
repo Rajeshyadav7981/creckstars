@@ -59,6 +59,12 @@ OTP_BYPASS_ENABLED = _env("OTP_BYPASS_ENABLED", _otp_bypass_default).lower() in 
 
 CORS_ORIGINS = _env("CORS_ORIGINS", "*")
 
+# Forwarding headers are trusted only from these proxy IPs (else the socket IP
+# is used) so clients can't spoof X-Forwarded-For to dodge per-IP rate limits.
+TRUSTED_PROXY_IPS = {
+    ip for ip in _env("TRUSTED_PROXY_IPS", "127.0.0.1,::1").replace(" ", "").split(",") if ip
+}
+
 APP_SCHEME = _env("APP_SCHEME", "crixone")
 APP_PACKAGE_NAME = _env("APP_PACKAGE_NAME", "com.crixone.app")
 APP_DOWNLOAD_URL = _env("APP_DOWNLOAD_URL")

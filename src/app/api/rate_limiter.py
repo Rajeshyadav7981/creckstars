@@ -1,21 +1,25 @@
 from slowapi import Limiter
 from fastapi.responses import JSONResponse
 from starlette.requests import Request
-from src.app.api.config import REDIS_URL, RATE_LIMIT_DEFAULT
+from src.app.api.config import REDIS_URL, RATE_LIMIT_DEFAULT, TRUSTED_PROXY_IPS
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
 
 
 def _get_real_ip(request: Request) -> str:
-    """Extract client IP from X-Forwarded-For (behind load balancer) or fall back to direct IP."""
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
-    real_ip = request.headers.get("x-real-ip")
-    if real_ip:
-        return real_ip.strip()
-    return request.client.host if request.client else "127.0.0.1"
+    """Client IP for rate limiting. X-Forwarded-For / X-Real-IP are honoured only
+    when the direct connection is from a trusted proxy; otherwise the socket IP is
+    used so external clients can't spoof their IP to bypass per-IP limits."""
+    direct = request.client.host if request.client else "127.0.0.1"
+    if direct in TRUSTED_PROXY_IPS:
+        forwarded = request.headers.get("x-forwarded-for")
+        if forwarded:
+            return forwarded.split(",")[0].strip()
+        real_ip = request.headers.get("x-real-ip")
+        if real_ip:
+            return real_ip.strip()
+    return direct
 
 
 def _get_user_or_ip(request: Request) -> str:
