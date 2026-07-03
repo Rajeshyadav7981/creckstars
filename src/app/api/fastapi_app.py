@@ -333,6 +333,117 @@ async def brand_favicon():
     return FileResponse(os.path.join(_BRAND_DIR, "static_favicon.png"), media_type="image/png")
 
 
+_LEGAL_CSS = """
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0A1628;color:#C7D2E0;line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:34px 22px 64px}
+.top{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:800;font-size:17px;margin-bottom:30px}
+.top .mk{width:32px;height:32px;border-radius:9px}
+h1{color:#fff;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.upd{color:#6B7C93;font-size:13px;margin:6px 0 26px}
+.doc h2{color:#fff;font-size:19px;font-weight:700;margin:28px 0 10px}
+.doc p{margin-bottom:12px;color:#AEBBCC}
+.doc ul{margin:0 0 14px 20px;color:#AEBBCC}
+.doc li{margin-bottom:7px}
+.doc a{color:#42A5F5;text-decoration:none}
+.doc strong{color:#D7E0EC}
+.foot{margin-top:44px;padding-top:22px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#6B7C93}
+.foot a{color:#8AA0B8;text-decoration:none}
+"""
+
+
+def _legal_html(title: str, updated: str, body: str) -> str:
+    return (
+        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'/>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'/>"
+        f"<title>{title} — CRIXONE</title>"
+        "<meta name='theme-color' content='#010006'/>"
+        "<link rel='icon' type='image/png' href='/favicon.png'/>"
+        "<style>" + _LEGAL_CSS + "</style></head><body><div class='wrap'>"
+        "<a href='/' class='top'><img src='/logo.png' class='mk' alt=''/><span>CRIXONE</span></a>"
+        f"<h1>{title}</h1><p class='upd'>Last updated: {updated}</p>"
+        f"<div class='doc'>{body}</div>"
+        "<div class='foot'>&copy; 2026 CRIXONE &middot; <a href='/'>Home</a> &middot; "
+        "<a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; "
+        "<a href='mailto:support@crixone.in'>support@crixone.in</a></div>"
+        "</div></body></html>"
+    )
+
+
+_PRIVACY_BODY = """
+<p>CRIXONE (&ldquo;we&rdquo;, &ldquo;us&rdquo;) provides a cricket scoring, tournament and statistics app. This policy explains what we collect, why, and your choices. By using CRIXONE you agree to this policy.</p>
+<h2>Information we collect</h2>
+<ul>
+<li><strong>Account details</strong> &mdash; your name and mobile number (required to create an account), and email address (optional).</li>
+<li><strong>Profile details you choose to add</strong> &mdash; username, date of birth, city/state/country, bio, and batting/bowling style. All optional.</li>
+<li><strong>Approximate location</strong> &mdash; only if you grant permission, and only while the app is open, to show nearby matches, tournaments and venues. We do not track location in the background.</li>
+<li><strong>Cricket activity</strong> &mdash; matches, scores, teams, tournaments, statistics, favourites and follows you create or interact with.</li>
+<li><strong>Diagnostics</strong> &mdash; anonymous crash and error logs to keep the app stable.</li>
+</ul>
+<p>We do <strong>not</strong> collect photos, contacts, or precise GPS location, and the app contains no advertising or third-party analytics trackers.</p>
+<h2>How we use your information</h2>
+<ul>
+<li>To create and secure your account and verify your phone number.</li>
+<li>To provide scoring, tournaments, scorecards, stats and leaderboards.</li>
+<li>To show nearby matches and venues (only with location permission).</li>
+<li>To diagnose crashes and improve reliability.</li>
+</ul>
+<h2>Phone verification</h2>
+<p>We verify your mobile number with a one-time password (OTP) sent by SMS through our messaging provider, Message Central (VerifyNow). Your number is shared with them solely to deliver that SMS, not for their own use.</p>
+<h2>Sharing</h2>
+<p>We do not sell your data and do not share it with third parties for advertising. We share data only with service providers who help us operate the app (such as the SMS provider above), as needed to provide the service or where required by law.</p>
+<h2>Data retention and deletion</h2>
+<p>We keep your data while your account is active. You can delete your account at any time in the app under <strong>Settings &rarr; Delete Account</strong>, which removes or anonymises your personal data. You may also request deletion by emailing <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+<h2>Security</h2>
+<p>All traffic between the app and our servers is encrypted in transit (HTTPS/WSS). Authentication tokens are stored in your device&rsquo;s secure keystore.</p>
+<h2>Children</h2>
+<p>CRIXONE is not directed to children under 13, and we do not knowingly collect data from them.</p>
+<h2>Changes</h2>
+<p>We may update this policy from time to time. Material changes will be reflected here with a new &ldquo;last updated&rdquo; date.</p>
+<h2>Contact</h2>
+<p>Questions? Email <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+"""
+
+
+_TERMS_BODY = """
+<p>These Terms govern your use of the CRIXONE app and website (the &ldquo;Service&rdquo;). By using the Service you agree to these Terms. If you do not agree, please do not use the Service.</p>
+<h2>Eligibility</h2>
+<p>You must be at least 13 years old to use CRIXONE. If you are under the age of majority in your country, you may use it only with the involvement of a parent or guardian.</p>
+<h2>Your account</h2>
+<p>You are responsible for the accuracy of your account details and for keeping your account secure, including activity that happens under your account.</p>
+<h2>Acceptable use</h2>
+<ul>
+<li>Do not use the Service for any unlawful, abusive, or fraudulent purpose.</li>
+<li>Do not upload or post content that is illegal, hateful, harassing, or infringes others&rsquo; rights.</li>
+<li>Do not attempt to disrupt, reverse-engineer, or gain unauthorised access to the Service.</li>
+</ul>
+<h2>Your content</h2>
+<p>You retain ownership of the match data, team and player information, and other content you create. You grant CRIXONE a licence to store, display and share that content as needed to operate the Service (for example, showing a shared live scorecard).</p>
+<h2>Availability</h2>
+<p>The Service is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis. We do not guarantee uninterrupted or error-free operation and may change or discontinue features.</p>
+<h2>Limitation of liability</h2>
+<p>To the maximum extent permitted by law, CRIXONE is not liable for indirect, incidental, or consequential damages arising from your use of the Service.</p>
+<h2>Termination</h2>
+<p>You may stop using the Service and delete your account at any time. We may suspend or terminate accounts that violate these Terms.</p>
+<h2>Changes</h2>
+<p>We may update these Terms; continued use after changes means you accept the updated Terms.</p>
+<h2>Governing law</h2>
+<p>These Terms are governed by the laws of India.</p>
+<h2>Contact</h2>
+<p>Questions? Email <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+"""
+
+
+@app.get("/privacy", response_class=HTMLResponse)
+async def privacy_policy():
+    return HTMLResponse(_legal_html("Privacy Policy", "3 July 2026", _PRIVACY_BODY))
+
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_of_service():
+    return HTMLResponse(_legal_html("Terms of Service", "3 July 2026", _TERMS_BODY))
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root():
     """Landing page — shareable link to download the app."""
