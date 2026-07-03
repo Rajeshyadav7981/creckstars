@@ -318,6 +318,20 @@ os.makedirs(APK_DIR, exist_ok=True)
 # reads APP_SHA256_FINGERPRINT) which is registered first and wins. The old
 # hardcoded handler here was dead code with a stale fingerprint — removed.
 
+_BRAND_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+@app.get("/logo.png")
+async def brand_logo():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(_BRAND_DIR, "static_logo.png"), media_type="image/png")
+
+
+@app.get("/favicon.png")
+async def brand_favicon():
+    from fastapi.responses import FileResponse
+    return FileResponse(os.path.join(_BRAND_DIR, "static_favicon.png"), media_type="image/png")
+
 
 @app.get("/", response_class=HTMLResponse)
 async def root():
@@ -336,7 +350,10 @@ async def root():
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
 <meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats, leaderboards and community. Free on Google Play."/>
-<meta name="theme-color" content="#0A1628"/>
+<meta name="theme-color" content="#010006"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/logo.png"/>
+<meta property="og:image" content="/logo.png"/>
 <meta property="og:title" content="CRIXONE &mdash; Live Cricket Scoring"/>
 <meta property="og:description" content="Score live matches, run tournaments, track every run & wicket."/>
 <meta property="og:type" content="website"/>
@@ -351,7 +368,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 /* Nav */
 .nav{{display:flex;align-items:center;justify-content:space-between;padding:22px 0}}
 .brand{{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.3px;color:#fff;text-decoration:none}}
-.brand .mark{{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#42A5F5 0%,#1565C0 100%);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 18px rgba(30,136,229,.4)}}
+.brand .mark{{width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:0 6px 18px rgba(30,136,229,.4)}}
 .nav .links{{display:flex;gap:28px;font-size:14px;font-weight:500}}
 .nav .links a{{color:#93A4BC;text-decoration:none;transition:color .15s}}
 .nav .links a:hover{{color:#42A5F5}}
@@ -363,6 +380,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 .hero{{padding:60px 0 80px;text-align:center;position:relative}}
 .hero::before{{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:820px;height:520px;background:radial-gradient(ellipse at center,rgba(30,136,229,.22) 0%,transparent 62%);pointer-events:none;z-index:0}}
 .hero > *{{position:relative;z-index:1}}
+.hero-logo{{width:112px;height:112px;border-radius:26px;margin-bottom:26px;box-shadow:0 20px 50px rgba(30,136,229,.4)}}
 .badge{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#42A5F5;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;margin-bottom:24px}}
 .badge .dot{{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}}
 .hero h1{{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#fff;margin-bottom:20px}}
@@ -447,7 +465,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 <!-- Nav -->
 <div class="wrap">
   <nav class="nav">
-    <a href="/" class="brand"><div class="mark">&#127951;</div>CRIXONE</a>
+    <a href="/" class="brand"><img class="mark" src="/logo.png" alt="CRIXONE logo"/>CRIXONE</a>
     <div class="links">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
@@ -461,6 +479,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 <!-- Hero -->
 <div class="wrap">
   <section class="hero">
+    <img src="/logo.png" alt="CRIXONE" class="hero-logo"/>
     <div class="badge"><span class="dot"></span>Version {v} &middot; Now Live</div>
     <h1>Your cricket match.<br/><span class="hl">Tracked ball-by-ball.</span></h1>
     <p class="sub">Score live matches, run full tournaments, and keep every stat of every player &mdash; all in one beautifully simple app. Built for gully cricket, club leagues and serious tournaments.</p>

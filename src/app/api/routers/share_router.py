@@ -107,7 +107,8 @@ def _build_redirect_html(
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>{title} - CRIXONE</title>
-  <meta name="theme-color" content="#0A1628"/>
+  <meta name="theme-color" content="#010006"/>
+  <link rel="icon" type="image/png" href="/favicon.png"/>
 
   <!-- Open Graph for rich link previews (WhatsApp, Telegram, etc.) -->
   <meta property="og:title" content="{title}"/>
@@ -141,14 +142,11 @@ def _build_redirect_html(
       width: 92%;
     }}
     .logo {{
-      width: 84px; height: 84px;
+      width: 92px; height: 92px;
       border-radius: 22px;
-      background: linear-gradient(135deg, #42A5F5 0%, #1565C0 100%);
+      object-fit: cover;
       margin: 0 auto 26px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 38px;
+      display: block;
       box-shadow: 0 12px 40px rgba(30,136,229,0.35);
     }}
     h1 {{ font-size: 23px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }}
@@ -192,7 +190,7 @@ def _build_redirect_html(
 </head>
 <body>
   <div class="card">
-    <div class="logo">&#127951;</div>
+    <img class="logo" src="/logo.png" alt="CRIXONE"/>
 
     <div id="opening">
       <div class="spinner"></div>
