@@ -1,4 +1,4 @@
-# CrecKStars API — canonical systemd unit.
+# CRIXONE API — canonical systemd unit.
 # Install:  sudo cp scripts/creckstars.service /etc/systemd/system/creckstars.service
 #           sudo systemctl daemon-reload && sudo systemctl restart creckstars
 #
@@ -6,7 +6,7 @@
 # starts. If a migration fails, the service refuses to start (fail fast — never
 # serve against a half-migrated schema). Migrations run once here, not per worker.
 [Unit]
-Description=CrecKStars API
+Description=CRIXONE API
 After=network-online.target postgresql.service redis.service
 Wants=network-online.target
 

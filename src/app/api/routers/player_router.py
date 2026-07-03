@@ -77,10 +77,10 @@ async def update_player(
     player_id: int,
     req: UpdatePlayerRequest,
     session: AsyncSession = Depends(get_async_db),
-    _user=Depends(get_current_user),
+    user=Depends(get_current_user),
 ):
     data = req.model_dump(exclude_unset=True)
-    player = await PlayerService.update_player(session, player_id, data)
+    player = await PlayerService.update_player(session, player_id, data, user_id=user.id)
     return {
         "id": player.id, "full_name": player.full_name,
         "date_of_birth": str(player.date_of_birth) if player.date_of_birth else None,

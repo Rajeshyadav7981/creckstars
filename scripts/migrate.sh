@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — apply DB migrations. Idempotent: safe to run on every deploy AND
+# CRIXONE — apply DB migrations. Idempotent: safe to run on every deploy AND
 # as systemd ExecStartPre (so the schema is always current before uvicorn boots).
 #
 #   ./scripts/migrate.sh            # upgrade to head

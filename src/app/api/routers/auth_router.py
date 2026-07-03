@@ -75,7 +75,7 @@ async def login(
     data: LoginRequest,
     session: AsyncSession = Depends(get_async_db),
 ):
-    """Login with password. OTP must be verified before calling this endpoint."""
+    """Login with mobile + password only — no OTP (OTP is for register/reset)."""
     return await AuthService.login(
         session=session,
         mobile=data.mobile,

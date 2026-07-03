@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — run a one-off Python task (seed / probe / maintenance) in an
+# CRIXONE — run a one-off Python task (seed / probe / maintenance) in an
 # ISOLATED process that does NOT touch the running uvicorn service.
 #
 # It only opens its own DB/Redis/HTTP connections, so the live backend keeps

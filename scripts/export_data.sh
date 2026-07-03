@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — on-demand portable data export (for migration, audit, or "give me
+# CRIXONE — on-demand portable data export (for migration, audit, or "give me
 # all the data" requests). Produces ONE self-contained .tar.gz:
 #   - db.dump      : pg_dump custom format (full restore)
 #   - csv/*.csv    : every public table as CSV (human/spreadsheet readable)

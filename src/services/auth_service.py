@@ -291,7 +291,7 @@ class AuthService:
         mobile: str,
         password: str,
     ) -> dict:
-        """Login with password. OTP must be verified before calling this."""
+        """Login with mobile + password only — no OTP (OTP is for register/reset)."""
         user = await UserRepository.get_by_mobile(session, mobile)
         if not user:
             logger.info("Login failed: user not found", extra={"extra_data": {

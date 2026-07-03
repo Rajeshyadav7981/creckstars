@@ -1,4 +1,4 @@
-# CrecKStars — Deployment & Release Guide
+# CRIXONE — Deployment & Release Guide
 
 Complete guide for building the APK, deploying the backend, releasing updates, and managing app versions.
 
@@ -71,7 +71,7 @@ If startup logs say "development-mode settings," `.env` has leading whitespace:
 |------|-------|
 | systemd unit | `creckstars.service` |
 | Internal port | `7981` |
-| External | `:80 → :7981` via `iptables -t nat PREROUTING`, HTTPS via duckdns / reverse proxy |
+| External | `:80 → :7981` via `iptables -t nat PREROUTING`, HTTPS via reverse proxy on `crixone.in` |
 | Python | `/home/ry128037/creckstars/venv/bin/python3.11` |
 | Entrypoint | `uvicorn src.app.api.fastapi_app:app --host 0.0.0.0 --port 7981` |
 | Env file | `/home/ry128037/creckstars/.env` |
@@ -115,12 +115,14 @@ psql -h localhost -U creckstars -d creckstars
 
 ```dotenv
 ENVIRONMENT=production
-SECRET_KEY=creckstars-production-secret-key-2024-super-strong
+# Generate a fresh 32+ char random value on the VM, e.g. `openssl rand -hex 32`.
+# Never commit the real value. Rotating this invalidates all existing tokens.
+SECRET_KEY=<generate-a-strong-random-secret>
 
 DB_HOST=localhost
 DB_PORT=5432
 DB_USER=creckstars
-DB_PASSWORD=creckstars
+DB_PASSWORD=<set-a-strong-db-password>
 DB_NAME=creckstars
 
 REDIS_URL=redis://localhost:6379/0
@@ -177,9 +179,8 @@ curl -sS https://crixone.in/health
 
 | URL | Purpose |
 |-----|---------|
-| `https://crixone.in/` | Landing page (shareable, has download button) |
+| `https://crixone.in/` | Landing page (shareable, links to Google Play) |
 | `https://crixone.in/api/*` | All backend APIs |
-| `https://crixone.in/download/latest` | Direct APK download |
 | `https://crixone.in/api/app/version` | Version check API |
 | `https://crixone.in/health` | Health check |
 
@@ -209,7 +210,7 @@ sudo nano /etc/systemd/system/creckstars.service
 Service file (`/etc/systemd/system/creckstars.service`):
 ```ini
 [Unit]
-Description=CrecKStars API
+Description=CRIXONE API
 After=network.target
 
 [Service]
@@ -419,7 +420,7 @@ cd android
 
 Rename the APK with version number:
 ```bash
-mv downloaded-build.apk CreckStars.1.0.1.apk
+mv downloaded-build.apk CRIXONE.1.0.1.apk
 ```
 
 ---
@@ -430,7 +431,7 @@ mv downloaded-build.apk CreckStars.1.0.1.apk
 
 ```bash
 # From your local machine
-cp CreckStars.1.0.1.apk /path/to/creckstars/backend/releases/
+cp CRIXONE.1.0.1.apk /path/to/creckstars/backend/releases/
 ```
 
 ### Step 2: Push APK to GitHub (via Git LFS)
@@ -439,7 +440,7 @@ cp CreckStars.1.0.1.apk /path/to/creckstars/backend/releases/
 cd backend
 
 # Git LFS tracks .apk files (already configured)
-git add releases/CreckStars.1.0.1.apk
+git add releases/CRIXONE.1.0.1.apk
 git commit -m "Release v1.0.1"
 git push origin main
 ```
@@ -547,7 +548,7 @@ current >= latest_version → no alert              (app opens normally)
   "min_version": "1.0.0"
 }
 ```
-Users on v1.0.0 see: *"Update Available — CrecKStars v1.1.0 is available"* with **Update** / **Later**.
+Users on v1.0.0 see: *"Update Available — CRIXONE v1.1.0 is available"* with **Update** / **Later**.
 
 **Force update** (users must update):
 ```json
@@ -606,7 +607,7 @@ The root URL `https://crixone.in/` serves a branded landing page with:
 
 - App logo and name
 - Feature list (Live Scoring, Tournaments, Teams, Community, Stats)
-- **Download APK** button → links to `/download/latest`
+- **Get it on Google Play** button → links to the Play Store listing (`APP_DOWNLOAD_URL`, or `play.google.com/store/apps/details?id=com.crixone.app`)
 - Current version number and release notes
 - OG meta tags for WhatsApp/Telegram link previews
 
@@ -633,14 +634,14 @@ All share pages include OG tags so WhatsApp/Telegram show rich previews.
 # 1. Build APK
 cd frontend
 eas build --platform android --profile preview
-# Download APK, rename to CreckStars.X.Y.Z.apk
+# Download APK, rename to CRIXONE.X.Y.Z.apk
 
 # 2. Copy to backend releases
-cp CreckStars.X.Y.Z.apk ../backend/releases/
+cp CRIXONE.X.Y.Z.apk ../backend/releases/
 
 # 3. Push to GitHub
 cd ../backend
-git add releases/CreckStars.X.Y.Z.apk
+git add releases/CRIXONE.X.Y.Z.apk
 git commit -m "Release vX.Y.Z"
 git push origin main
 
@@ -713,7 +714,7 @@ nohup uvicorn src.app.api.fastapi_app:app --host 0.0.0.0 --port 7981 &
 backend/
 ├── releases/
 │   ├── version.json          ← Version config (read live, no restart)
-│   └── CreckStars.1.0.0.apk  ← APK file (served via /download/latest)
+│   └── CRIXONE.1.0.0.apk  ← APK file (served via /download/latest)
 ├── src/
 │   └── app/api/
 │       ├── fastapi_app.py    ← Landing page at /

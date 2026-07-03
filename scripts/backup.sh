@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — full backup: PostgreSQL dump + uploads, local + offsite (GCS).
+# CRIXONE — full backup: PostgreSQL dump + uploads, local + offsite (GCS).
 # Run on the VM (cron/systemd timer nightly, and automatically before each deploy).
 #
 #   ./scripts/backup.sh                 # normal nightly/pre-deploy backup

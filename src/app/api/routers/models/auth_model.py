@@ -1,5 +1,5 @@
 from datetime import date
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 
 class RegisterRequest(BaseModel):
@@ -18,6 +18,17 @@ class RegisterRequest(BaseModel):
     batting_style: str | None = None
     bowling_style: str | None = None
     player_role: str | None = None
+
+    @field_validator("password")
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if len(v) < 8 or len(v) > 50:
+            raise ValueError("Password must be 8–50 characters")
+        if not any(c.isalpha() for c in v):
+            raise ValueError("Password must contain a letter")
+        if not any(c.isdigit() for c in v):
+            raise ValueError("Password must contain a number")
+        return v
 
 
 class LoginRequest(BaseModel):

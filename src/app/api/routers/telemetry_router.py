@@ -1,11 +1,12 @@
 """Telemetry Router — receives error reports and analytics events from the frontend."""
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.postgres.db import get_async_db
 from src.utils.security import get_current_user
 from src.utils.logger import get_logger
+from src.app.api.config import ADMIN_USER_IDS
 
 logger = get_logger(__name__)
 router = APIRouter(prefix="/api", tags=["Telemetry"])
@@ -78,7 +79,9 @@ async def analytics_summary(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user),
 ):
-    """Simple analytics dashboard — event counts for the last 7 days."""
+    """Simple analytics dashboard — event counts for the last 7 days. Admin only."""
+    if user.id not in ADMIN_USER_IDS:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized")
     result = await session.execute(text("""
         SELECT event_name, COUNT(*) as count
         FROM app_events

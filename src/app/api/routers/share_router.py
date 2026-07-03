@@ -1,10 +1,9 @@
 """
-Share / Deep Link / App Distribution Router
-============================================
-1. /share/*                — Deep link redirect pages (open app or download)
+Share / Deep Link Router
+========================
+1. /share/*                — Deep link redirect pages (open app or Google Play)
 2. /api/app/version        — Version check API (app calls on launch)
-3. /download/latest        — Direct APK download (serves from backend/releases/)
-4. /.well-known/assetlinks.json — Android App Links verification
+3. /.well-known/assetlinks.json — Android App Links verification
 
 Flow for shared link:
   User clicks  https://server/share/match/42
@@ -13,24 +12,15 @@ Flow for shared link:
      |
      +--> App NOT installed  --> Branded HTML page:
           - Shows match info (OG tags for WhatsApp/Telegram previews)
-          - "Download CrecKStars v1.2.0" button (direct APK or Play Store)
-          - "Try Opening App" fallback button
-
-Flow for update check:
-  App launches --> GET /api/app/version
-     |
-     +--> current_version < min_version  --> Force update alert
-     +--> current_version < latest_version  --> Optional update prompt
-     +--> current_version >= latest_version  --> All good
+          - "Get it on Google Play" button
+          - "Open in App" fallback button
 """
 
-import os
-import glob
 from fastapi import APIRouter, Request
-from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from src.app.api.config import (
-    APP_SCHEME, APP_PACKAGE_NAME, APP_DOWNLOAD_URL, APP_SHA256_FINGERPRINT,
-    APK_DIR, get_app_version_info,
+    APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT,
+    get_app_version_info, get_store_url,
 )
 from src.utils.logger import get_logger
 
@@ -41,23 +31,8 @@ router = APIRouter()
 
 # ─── Helpers ──────────────────────────────────────────────────────────────────
 
-def _get_latest_apk_path():
-    """Find the latest APK file in the releases directory."""
-    apk_files = glob.glob(os.path.join(APK_DIR, "*.apk"))
-    if not apk_files:
-        return None
-    # Sort by modification time, newest first
-    apk_files.sort(key=os.path.getmtime, reverse=True)
-    return apk_files[0]
-
-
 def _get_download_url(request: Request) -> str:
-    """Get the best download URL — Play Store if configured, else direct APK."""
-    if APP_DOWNLOAD_URL:
-        return APP_DOWNLOAD_URL
-    # Fall back to direct APK download from this server
-    base = str(request.base_url).rstrip("/")
-    return f"{base}/download/latest"
+    return get_store_url()
 
 
 # ─── App Version API ─────────────────────────────────────────────────────────
@@ -104,26 +79,6 @@ async def app_version(request: Request):
     }
 
 
-# ─── Direct APK Download ─────────────────────────────────────────────────────
-
-@router.get("/download/latest")
-async def download_latest_apk():
-    """Serve the latest APK file from backend/releases/ directory.
-    Place your APK in backend/releases/ — newest file by modification time is served."""
-    apk_path = _get_latest_apk_path()
-    if not apk_path:
-        return JSONResponse(
-            status_code=404,
-            content={"detail": "No APK available. Place a .apk file in the releases/ directory."},
-        )
-    filename = os.path.basename(apk_path)
-    return FileResponse(
-        path=apk_path,
-        filename=filename,
-        media_type="application/vnd.android.package-archive",
-    )
-
-
 # ─── Branded HTML template ───────────────────────────────────────────────────
 
 def _build_redirect_html(
@@ -146,23 +101,20 @@ def _build_redirect_html(
         f"#Intent;scheme={APP_SCHEME};package={APP_PACKAGE_NAME};end"
     )
     scheme_uri = f"{APP_SCHEME}://{deep_link_path}"
-    info = get_app_version_info()
-    version = _html.escape(info["latest_version"] or "")
-    release_notes = _html.escape(info["release_notes"] or "")
-
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>{title} - CrecKStars</title>
+  <title>{title} - CRIXONE</title>
+  <meta name="theme-color" content="#0A1628"/>
 
   <!-- Open Graph for rich link previews (WhatsApp, Telegram, etc.) -->
   <meta property="og:title" content="{title}"/>
   <meta property="og:description" content="{description}"/>
   <meta property="og:type" content="website"/>
   <meta property="og:image" content="{og_image or ''}"/>
-  <meta property="og:site_name" content="CrecKStars"/>
+  <meta property="og:site_name" content="CRIXONE"/>
 
   <meta name="twitter:card" content="summary"/>
   <meta name="twitter:title" content="{title}"/>
@@ -172,146 +124,98 @@ def _build_redirect_html(
     * {{ margin: 0; padding: 0; box-sizing: border-box; }}
     body {{
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0d1f3c 100%);
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(30,136,229,0.18) 0%, transparent 60%),
+        linear-gradient(160deg, #0A1628 0%, #0D0D0D 60%, #0A1628 100%);
       color: #fff;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      -webkit-font-smoothing: antialiased;
     }}
     .card {{
       text-align: center;
-      padding: 40px 28px;
+      padding: 44px 26px;
       max-width: 400px;
       width: 92%;
     }}
     .logo {{
-      width: 80px; height: 80px;
-      border-radius: 20px;
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
-      margin: 0 auto 24px;
+      width: 84px; height: 84px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #42A5F5 0%, #1565C0 100%);
+      margin: 0 auto 26px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
-      box-shadow: 0 8px 32px rgba(0,114,255,0.3);
+      font-size: 38px;
+      box-shadow: 0 12px 40px rgba(30,136,229,0.35);
     }}
-    h1 {{
-      font-size: 22px;
-      font-weight: 700;
-      margin-bottom: 8px;
-    }}
-    .subtitle {{
-      font-size: 14px;
-      color: #8aa4c8;
-      margin-bottom: 24px;
-      line-height: 1.5;
-    }}
-    .version-badge {{
-      display: inline-block;
-      background: rgba(0,198,255,0.15);
-      border: 1px solid rgba(0,198,255,0.3);
-      color: #00c6ff;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 4px 14px;
-      border-radius: 20px;
-      margin-bottom: 20px;
-    }}
-    .release-notes {{
-      font-size: 12px;
-      color: #6889ab;
-      margin-bottom: 24px;
-      line-height: 1.6;
-      background: rgba(255,255,255,0.04);
-      border-radius: 10px;
-      padding: 12px 16px;
-      text-align: left;
-    }}
-    .release-notes strong {{
-      color: #8aa4c8;
-    }}
-    .btn {{
-      display: inline-block;
-      padding: 14px 40px;
-      border-radius: 12px;
-      font-size: 16px;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
+    h1 {{ font-size: 23px; font-weight: 800; letter-spacing: -0.4px; margin-bottom: 10px; }}
+    .subtitle {{ font-size: 14.5px; color: #93A4BC; margin-bottom: 30px; line-height: 1.55; }}
+    .play-btn {{
+      display: inline-flex; align-items: center; gap: 12px;
+      background: #fff; color: #0A1628;
+      padding: 13px 26px; border-radius: 14px;
+      font-weight: 700; text-decoration: none;
+      width: 100%; max-width: 280px; justify-content: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
       transition: transform 0.15s, box-shadow 0.15s;
-      width: 100%;
-      max-width: 280px;
     }}
-    .btn:hover {{
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0,114,255,0.4);
-    }}
-    .btn-primary {{
-      background: linear-gradient(135deg, #00c6ff, #0072ff);
-      color: #fff;
-    }}
+    .play-btn:hover {{ transform: translateY(-2px); box-shadow: 0 14px 36px rgba(30,136,229,0.35); }}
+    .play-btn svg {{ width: 24px; height: 24px; }}
+    .play-btn .l1 {{ font-size: 10px; font-weight: 600; letter-spacing: 0.5px; opacity: 0.7; display: block; text-transform: uppercase; text-align: left; line-height: 1; }}
+    .play-btn .l2 {{ font-size: 17px; font-weight: 800; display: block; text-align: left; line-height: 1.2; }}
     .btn-secondary {{
-      background: rgba(255,255,255,0.08);
-      color: #8aa4c8;
+      display: inline-block; margin-top: 14px;
+      background: rgba(255,255,255,0.06); color: #93A4BC;
       border: 1px solid rgba(255,255,255,0.12);
-      margin-top: 12px;
-      font-size: 14px;
-      padding: 11px 32px;
+      padding: 12px 32px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; text-decoration: none;
+      width: 100%; max-width: 280px;
+      transition: border-color 0.15s, color 0.15s;
     }}
-    .btn-update {{
-      background: linear-gradient(135deg, #ff9800, #f57c00);
-      color: #fff;
-      margin-top: 12px;
-    }}
+    .btn-secondary:hover {{ border-color: rgba(66,165,245,0.5); color: #fff; }}
     .spinner {{
-      border: 3px solid rgba(255,255,255,0.15);
-      border-top-color: #00c6ff;
+      border: 3px solid rgba(255,255,255,0.12);
+      border-top-color: #42A5F5;
       border-radius: 50%;
-      width: 32px; height: 32px;
+      width: 34px; height: 34px;
       animation: spin 0.8s linear infinite;
       margin: 0 auto 16px;
     }}
     @keyframes spin {{ to {{ transform: rotate(360deg); }} }}
     #opening {{ margin-bottom: 24px; }}
     #fallback {{ display: none; }}
-    .footer {{ font-size: 11px; color: #3d5a80; margin-top: 28px; }}
-    .footer a {{ color: #5a7a9a; text-decoration: none; }}
+    .footer {{ font-size: 11.5px; color: #4A5D78; margin-top: 30px; line-height: 1.5; }}
   </style>
 </head>
 <body>
   <div class="card">
     <div class="logo">&#127951;</div>
 
-    <!-- Phase 1: Trying to open app -->
     <div id="opening">
       <div class="spinner"></div>
-      <p class="subtitle">Opening CrecKStars...</p>
+      <p class="subtitle">Opening CRIXONE...</p>
     </div>
 
-    <!-- Phase 2: App not found — show download / update page -->
     <div id="fallback">
       <h1>{title}</h1>
       <p class="subtitle">{description}</p>
 
-      <div class="version-badge">v{version} Latest</div>
-
-      <div class="release-notes">
-        <strong>What's new:</strong><br/>
-        {release_notes}
-      </div>
-
-      <a href="{download_url}" class="btn btn-primary" id="downloadBtn">
-        Download CrecKStars v{version}
+      <a href="{download_url}" class="play-btn" id="downloadBtn">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#EA4335" d="M3.6 2.2 13 11.6l-2.7 2.7L3.6 21.8c-.4-.2-.6-.6-.6-1.1V3.3c0-.5.2-.9.6-1.1z" opacity="0"/>
+          <path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/>
+          <path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/>
+          <path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/>
+          <path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/>
+        </svg>
+        <span><span class="l1">Get it on</span><span class="l2">Google Play</span></span>
       </a>
-      <br/>
-      <a href="{scheme_uri}" class="btn btn-secondary">
-        Open in App
-      </a>
+      <a href="{scheme_uri}" class="btn-secondary">Open in App</a>
 
-      <p class="footer">
-        CrecKStars &mdash; Live cricket scoring, tournaments & community
-      </p>
+      <p class="footer">CRIXONE &mdash; Live cricket scoring, tournaments &amp; stats</p>
     </div>
   </div>
 
@@ -320,14 +224,12 @@ def _build_redirect_html(
     var schemeUri = "{scheme_uri}";
     var isAndroid = /android/i.test(navigator.userAgent);
 
-    // Attempt to open the app
     if (isAndroid) {{
       window.location.href = intentUri;
     }} else {{
       window.location.href = schemeUri;
     }}
 
-    // If still here after 1.5s, app is not installed — show fallback
     setTimeout(function() {{
       document.getElementById('opening').style.display = 'none';
       document.getElementById('fallback').style.display = 'block';
@@ -342,7 +244,7 @@ def _build_redirect_html(
 @router.get("/share/match/{match_id}", response_class=HTMLResponse)
 async def share_match(request: Request, match_id: int):
     title = f"Match #{match_id}"
-    description = "Tap to view live score, scorecard & ball-by-ball commentary on CrecKStars"
+    description = "Tap to view live score, scorecard & ball-by-ball commentary on CRIXONE"
     try:
         from src.database.postgres.db import db
         async with db.AsyncSessionLocal() as session:
@@ -363,7 +265,7 @@ async def share_match(request: Request, match_id: int):
                 elif match.status == "live":
                     description = "LIVE now! Tap to watch ball-by-ball"
                 else:
-                    description = f"{match.overs}-over match on CrecKStars"
+                    description = f"{match.overs}-over match on CRIXONE"
     except Exception as _e:
         logger.warning('Non-critical cache/invalidation failed', extra={'extra_data': {'error': str(_e)}})
 
@@ -408,7 +310,7 @@ async def share_scorecard(request: Request, match_id: int):
 @router.get("/share/tournament/{tournament_id}", response_class=HTMLResponse)
 async def share_tournament(request: Request, tournament_id: int):
     title = f"Tournament #{tournament_id}"
-    description = "View standings, fixtures & results on CrecKStars"
+    description = "View standings, fixtures & results on CRIXONE"
     try:
         from src.database.postgres.db import db
         async with db.AsyncSessionLocal() as session:
@@ -432,7 +334,7 @@ async def share_tournament(request: Request, tournament_id: int):
 async def share_team(request: Request, team_id: int):
     return _build_redirect_html(
         title="Team Profile",
-        description="View team roster, stats & match history on CrecKStars",
+        description="View team roster, stats & match history on CRIXONE",
         deep_link_path=f"team/{team_id}",
         download_url=_get_download_url(request),
     )
@@ -442,7 +344,7 @@ async def share_team(request: Request, team_id: int):
 async def share_player(request: Request, player_id: int):
     return _build_redirect_html(
         title="Player Profile",
-        description="View batting & bowling stats on CrecKStars",
+        description="View batting & bowling stats on CRIXONE",
         deep_link_path=f"player/{player_id}",
         download_url=_get_download_url(request),
     )

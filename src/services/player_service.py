@@ -76,13 +76,16 @@ class PlayerService:
         return await PlayerRepository.get_all(session, search=search, created_by=created_by, limit=limit, offset=offset)
 
     @staticmethod
-    async def update_player(session: AsyncSession, player_id: int, data: dict):
+    async def update_player(session: AsyncSession, player_id: int, data: dict, user_id: int | None = None):
+        player = await PlayerRepository.get_by_id(session, player_id)
+        if not player:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")
+        if user_id is not None and player.created_by != user_id and player.user_id != user_id:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot edit this player")
         if "first_name" in data or "last_name" in data:
-            player = await PlayerRepository.get_by_id(session, player_id)
-            if player:
-                fn = data.get("first_name", player.first_name)
-                ln = data.get("last_name", player.last_name)
-                data["full_name"] = f"{fn} {ln}" if ln else fn
+            fn = data.get("first_name", player.first_name)
+            ln = data.get("last_name", player.last_name)
+            data["full_name"] = f"{fn} {ln}" if ln else fn
         player = await PlayerRepository.update(session, player_id, data)
         if not player:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Player not found")

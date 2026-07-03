@@ -1,4 +1,4 @@
-# CrecKStars — CI/CD, Backups & Play Store Runbook
+# CRIXONE — CI/CD, Backups & Play Store Runbook
 
 Companion to `DEPLOYMENT.md` (which covers the manual/first-time setup). This file
 covers the **automated** pipeline, **data safety** (backup/restore/export), and the
@@ -235,7 +235,7 @@ the **AAB** path (already configured: `eas.json` `production` profile → `app-b
 
 ### One-time Play Console setup
 1. **Create a Google Play Developer account** ($25 one-time) → create app
-   "CrecKStars", package `com.creckstars.app`.
+   "CRIXONE", package `com.creckstars.app`.
 2. **App signing**: let Google Play manage the app signing key (Play App Signing —
    default). EAS holds the upload key. First `eas build` will create/manage the
    upload keystore for you (`eas credentials` to inspect).

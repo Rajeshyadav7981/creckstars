@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — backend deploy, run ON THE VM (by hand or by GitHub Actions over SSH).
+# CRIXONE — backend deploy, run ON THE VM (by hand or by GitHub Actions over SSH).
 # Safe by construction: backup -> pull -> deps -> migrate -> restart -> health-gate
 # -> auto-rollback to the previous commit if /health fails.
 set -euo pipefail

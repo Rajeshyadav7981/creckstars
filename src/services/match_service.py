@@ -17,6 +17,14 @@ class MatchService:
 
     @staticmethod
     async def create_match(session: AsyncSession, user_id: int, **kwargs):
+        tournament_id = kwargs.get("tournament_id")
+        if tournament_id:
+            from src.database.postgres.repositories.tournament_repository import TournamentRepository
+            tournament = await TournamentRepository.get_by_id(session, tournament_id)
+            if not tournament:
+                raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Tournament not found")
+            if tournament.created_by != user_id:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only add matches to your own tournament")
         kwargs["created_by"] = user_id
         kwargs["scorer_user_id"] = user_id
         # Repository generates match_code under the DB unique constraint.

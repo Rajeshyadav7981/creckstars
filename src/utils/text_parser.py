@@ -8,7 +8,7 @@ HASHTAG_RE = re.compile(r'#([a-zA-Z0-9_]{1,50})')
 USERNAME_RE = re.compile(r'^[a-z0-9][a-z0-9_]{1,28}[a-z0-9]$')
 
 RESERVED_USERNAMES = frozenset({
-    'admin', 'support', 'creckstars', 'official', 'help', 'mod',
+    'admin', 'support', 'creckstars', 'crixone', 'official', 'help', 'mod',
     'moderator', 'system', 'api', 'www', 'app', 'root', 'null',
 })
 

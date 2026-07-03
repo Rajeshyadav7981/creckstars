@@ -9,7 +9,7 @@ from src.utils.http_client import get_http_client
 logger = get_logger(__name__)
 
 NOMINATIM_URL = "https://nominatim.openstreetmap.org"
-NOMINATIM_HEADERS = {"User-Agent": "CrecKStars/1.0 (support@creckstars)"}
+NOMINATIM_HEADERS = {"User-Agent": "CRIXONE/1.0 (support@crixone.in)"}
 # Bias results to India (the app is India-focused). Set "" for worldwide.
 NOMINATIM_COUNTRYCODES = os.getenv("NOMINATIM_COUNTRYCODES", "in")
 

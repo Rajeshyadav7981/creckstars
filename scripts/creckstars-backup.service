@@ -1,7 +1,7 @@
 # Install on the VM: /etc/systemd/system/creckstars-backup.service
 # Paired with creckstars-backup.timer. Runs the nightly DB + uploads backup.
 [Unit]
-Description=CrecKStars nightly backup (DB + uploads -> local + GCS)
+Description=CRIXONE nightly backup (DB + uploads -> local + GCS)
 After=network-online.target postgresql.service
 
 [Service]

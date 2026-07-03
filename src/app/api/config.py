@@ -28,6 +28,10 @@ REDIS_URL = _env("REDIS_URL")
 
 SECRET_KEY = _env("SECRET_KEY")
 ALGORITHM = _env("ALGORITHM", "HS256")
+
+ADMIN_USER_IDS = {
+    int(x) for x in _env("ADMIN_USER_IDS", "").replace(" ", "").split(",") if x.isdigit()
+}
 ACCESS_TOKEN_EXPIRE_MINUTES = _env_int("ACCESS_TOKEN_EXPIRE_MINUTES", 15)
 REFRESH_TOKEN_EXPIRE_MINUTES = _env_int("REFRESH_TOKEN_EXPIRE_MINUTES", 10080)
 
@@ -55,11 +59,17 @@ OTP_BYPASS_ENABLED = _env("OTP_BYPASS_ENABLED", _otp_bypass_default).lower() in 
 
 CORS_ORIGINS = _env("CORS_ORIGINS", "*")
 
-APP_SCHEME = _env("APP_SCHEME", "creckstars")
-APP_PACKAGE_NAME = _env("APP_PACKAGE_NAME")
+APP_SCHEME = _env("APP_SCHEME", "crixone")
+APP_PACKAGE_NAME = _env("APP_PACKAGE_NAME", "com.crixone.app")
 APP_DOWNLOAD_URL = _env("APP_DOWNLOAD_URL")
 SHARE_BASE_URL = _env("SHARE_BASE_URL")
 APP_SHA256_FINGERPRINT = _env("APP_SHA256_FINGERPRINT")
+
+
+def get_store_url() -> str:
+    if APP_DOWNLOAD_URL:
+        return APP_DOWNLOAD_URL
+    return f"https://play.google.com/store/apps/details?id={APP_PACKAGE_NAME}"
 
 # Version info is read from backend/releases/version.json at runtime (no restart needed).
 # If version.json doesn't exist, these env vars are used as fallback.

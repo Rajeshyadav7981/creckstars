@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CrecKStars — restore DB + uploads from a backup created by backup.sh.
+# CRIXONE — restore DB + uploads from a backup created by backup.sh.
 #
 #   ./scripts/restore.sh 20260623-031500-nightly         # from local backup dir
 #   ./scripts/restore.sh gs://creckstars-backups/20260623-031500-nightly   # from GCS

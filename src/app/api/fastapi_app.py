@@ -252,7 +252,7 @@ except ImportError:
     default_response = None
 
 app = FastAPI(
-    title="CreckStars API",
+    title="CRIXONE API",
     version="1.0.0",
     lifespan=lifespan,
     default_response_class=default_response or None,
@@ -323,125 +323,123 @@ os.makedirs(APK_DIR, exist_ok=True)
 async def root():
     """Landing page — shareable link to download the app."""
     from fastapi.responses import HTMLResponse
-    from src.app.api.config import get_app_version_info
+    from src.app.api.config import get_app_version_info, get_store_url
     info = get_app_version_info()
     v = info["latest_version"]
     notes = info["release_notes"]
     short_note = notes.split('.')[0] if '.' in notes else notes
+    store_url = get_store_url()
     return HTMLResponse(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>CrecKStars &mdash; Live Cricket Scoring &amp; Tournaments</title>
-<meta name="description" content="CrecKStars is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats, leaderboards and community. Free Android app."/>
-<meta name="theme-color" content="#ffffff"/>
-<meta property="og:title" content="CrecKStars &mdash; Live Cricket Scoring"/>
+<title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
+<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats, leaderboards and community. Free on Google Play."/>
+<meta name="theme-color" content="#0A1628"/>
+<meta property="og:title" content="CRIXONE &mdash; Live Cricket Scoring"/>
 <meta property="og:description" content="Score live matches, run tournaments, track every run & wicket."/>
 <meta property="og:type" content="website"/>
-<meta property="og:site_name" content="CrecKStars"/>
+<meta property="og:site_name" content="CRIXONE"/>
 <style>
 *{{margin:0;padding:0;box-sizing:border-box}}
 html{{scroll-behavior:smooth}}
-body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F7F9FC;color:#0F172A;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}}
+body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0A1628;color:#EAF0F8;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}}
 
 .wrap{{max-width:1080px;margin:0 auto;padding:0 24px}}
 
 /* Nav */
 .nav{{display:flex;align-items:center;justify-content:space-between;padding:22px 0}}
-.brand{{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.3px;color:#0F172A;text-decoration:none}}
-.brand .mark{{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1E88E5 0%,#42A5F5 100%);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 18px rgba(30,136,229,.25)}}
-.brand span{{color:#1E88E5}}
+.brand{{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.3px;color:#fff;text-decoration:none}}
+.brand .mark{{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#42A5F5 0%,#1565C0 100%);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 18px rgba(30,136,229,.4)}}
 .nav .links{{display:flex;gap:28px;font-size:14px;font-weight:500}}
-.nav .links a{{color:#475569;text-decoration:none;transition:color .15s}}
-.nav .links a:hover{{color:#1E88E5}}
-.nav .cta{{background:#1E88E5;color:#fff;padding:9px 18px;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(30,136,229,.3);transition:transform .15s}}
+.nav .links a{{color:#93A4BC;text-decoration:none;transition:color .15s}}
+.nav .links a:hover{{color:#42A5F5}}
+.nav .cta{{background:#1E88E5;color:#fff;padding:9px 18px;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(30,136,229,.4);transition:transform .15s}}
 .nav .cta:hover{{transform:translateY(-1px)}}
 @media(max-width:720px){{.nav .links{{display:none}}}}
 
 /* Hero */
 .hero{{padding:60px 0 80px;text-align:center;position:relative}}
-.hero::before{{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:720px;height:480px;background:radial-gradient(ellipse at center,rgba(30,136,229,.10) 0%,transparent 60%);pointer-events:none;z-index:0}}
+.hero::before{{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:820px;height:520px;background:radial-gradient(ellipse at center,rgba(30,136,229,.22) 0%,transparent 62%);pointer-events:none;z-index:0}}
 .hero > *{{position:relative;z-index:1}}
-.badge{{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid #E2E8F0;color:#1E88E5;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;margin-bottom:24px;box-shadow:0 4px 12px rgba(15,23,42,.04)}}
-.badge .dot{{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.2)}}
-.hero h1{{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#0F172A;margin-bottom:20px}}
-.hero h1 .hl{{color:#1E88E5}}
-.hero p.sub{{font-size:18px;color:#475569;max-width:600px;margin:0 auto 36px;line-height:1.6}}
+.badge{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#42A5F5;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;margin-bottom:24px}}
+.badge .dot{{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}}
+.hero h1{{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#fff;margin-bottom:20px}}
+.hero h1 .hl{{background:linear-gradient(135deg,#42A5F5,#1E88E5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
+.hero p.sub{{font-size:18px;color:#93A4BC;max-width:600px;margin:0 auto 36px;line-height:1.6}}
 .hero .ctas{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}}
-.hero .btn-primary{{display:inline-flex;align-items:center;gap:10px;background:#1E88E5;color:#fff;font-size:15px;font-weight:700;padding:16px 32px;border-radius:100px;text-decoration:none;box-shadow:0 10px 30px rgba(30,136,229,.35);transition:all .2s}}
-.hero .btn-primary:hover{{background:#1976D2;transform:translateY(-2px);box-shadow:0 14px 36px rgba(30,136,229,.4)}}
-.hero .btn-primary svg{{width:20px;height:20px;fill:#fff}}
-.hero .btn-secondary{{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#0F172A;font-size:14px;font-weight:600;padding:16px 24px;border-radius:100px;text-decoration:none;border:1px solid #E2E8F0;transition:all .2s}}
-.hero .btn-secondary:hover{{border-color:#1E88E5;color:#1E88E5}}
-.hero .meta{{margin-top:20px;font-size:12px;color:#64748B;font-weight:500}}
-.hero .meta b{{color:#0F172A}}
+.hero .btn-primary{{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#0A1628;font-size:15px;font-weight:800;padding:14px 30px;border-radius:100px;text-decoration:none;box-shadow:0 12px 34px rgba(0,0,0,.4);transition:all .2s}}
+.hero .btn-primary:hover{{transform:translateY(-2px);box-shadow:0 16px 40px rgba(30,136,229,.35)}}
+.hero .btn-primary svg{{width:22px;height:22px}}
+.hero .btn-secondary{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);color:#EAF0F8;font-size:14px;font-weight:600;padding:16px 24px;border-radius:100px;text-decoration:none;border:1px solid rgba(255,255,255,.14);transition:all .2s}}
+.hero .btn-secondary:hover{{border-color:#42A5F5;color:#42A5F5}}
+.hero .meta{{margin-top:20px;font-size:12px;color:#7C8DA6;font-weight:500}}
+.hero .meta b{{color:#EAF0F8}}
 @media(max-width:720px){{.hero h1{{font-size:36px}}.hero p.sub{{font-size:16px}}}}
 
 /* Stat strip */
 .stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 80px}}
-.stat{{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px 16px;text-align:center;box-shadow:0 4px 12px rgba(15,23,42,.03)}}
-.stat .n{{font-size:28px;font-weight:800;color:#0F172A;letter-spacing:-.5px}}
-.stat .n span{{color:#1E88E5}}
-.stat .l{{font-size:11px;color:#64748B;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:6px}}
+.stat{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:24px 16px;text-align:center}}
+.stat .n{{font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px}}
+.stat .l{{font-size:11px;color:#7C8DA6;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:6px}}
 @media(max-width:720px){{.stats{{grid-template-columns:repeat(2,1fr)}}}}
 
 /* Section heads */
 .sec{{margin:0 0 80px}}
 .sec-head{{text-align:center;margin-bottom:48px}}
-.sec-head .eyebrow{{display:inline-block;font-size:12px;font-weight:700;color:#1E88E5;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}}
-.sec-head h2{{font-size:36px;font-weight:800;color:#0F172A;letter-spacing:-1px;line-height:1.15}}
-.sec-head p{{font-size:16px;color:#64748B;margin-top:12px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}}
+.sec-head .eyebrow{{display:inline-block;font-size:12px;font-weight:700;color:#42A5F5;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}}
+.sec-head h2{{font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1.15}}
+.sec-head p{{font-size:16px;color:#93A4BC;margin-top:12px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}}
 @media(max-width:720px){{.sec-head h2{{font-size:28px}}}}
 
 /* Features grid */
 .feats{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
-.f{{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:28px 24px;transition:all .2s}}
-.f:hover{{border-color:#1E88E5;transform:translateY(-4px);box-shadow:0 20px 40px rgba(15,23,42,.08)}}
-.f .ic{{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#E3F2FD 0%,#BBDEFB 100%);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}}
-.f .t{{font-size:17px;font-weight:700;color:#0F172A;margin-bottom:8px}}
-.f .d{{font-size:14px;color:#64748B;line-height:1.6}}
+.f{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:28px 24px;transition:all .2s}}
+.f:hover{{border-color:rgba(66,165,245,.5);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.35)}}
+.f .ic{{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(30,136,229,.25) 0%,rgba(21,101,192,.15) 100%);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}}
+.f .t{{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}}
+.f .d{{font-size:14px;color:#93A4BC;line-height:1.6}}
 @media(max-width:900px){{.feats{{grid-template-columns:repeat(2,1fr)}}}}
 @media(max-width:600px){{.feats{{grid-template-columns:1fr}}}}
 
 /* How it works */
 .steps{{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}}
-.step{{background:#fff;border:1px solid #E2E8F0;border-radius:18px;padding:32px 24px;text-align:center;position:relative}}
-.step .num{{width:44px;height:44px;border-radius:50%;background:#1E88E5;color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 20px rgba(30,136,229,.3)}}
-.step .t{{font-size:17px;font-weight:700;color:#0F172A;margin-bottom:8px}}
-.step .d{{font-size:14px;color:#64748B;line-height:1.6}}
+.step{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:32px 24px;text-align:center;position:relative}}
+.step .num{{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#42A5F5,#1565C0);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 20px rgba(30,136,229,.4)}}
+.step .t{{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}}
+.step .d{{font-size:14px;color:#93A4BC;line-height:1.6}}
 @media(max-width:720px){{.steps{{grid-template-columns:1fr}}}}
 
 /* Who's it for */
 .who{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}}
-.who .w{{background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:24px 18px;text-align:center}}
+.who .w{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:24px 18px;text-align:center}}
 .who .w .ic{{font-size:32px;margin-bottom:10px}}
-.who .w .t{{font-size:14px;font-weight:700;color:#0F172A}}
-.who .w .d{{font-size:12px;color:#64748B;margin-top:4px;line-height:1.5}}
+.who .w .t{{font-size:14px;font-weight:700;color:#fff}}
+.who .w .d{{font-size:12px;color:#93A4BC;margin-top:4px;line-height:1.5}}
 @media(max-width:720px){{.who{{grid-template-columns:repeat(2,1fr)}}}}
 
 /* FAQ */
 .faq{{max-width:720px;margin:0 auto}}
-.q{{background:#fff;border:1px solid #E2E8F0;border-radius:14px;padding:20px 24px;margin-bottom:12px}}
-.q .t{{font-size:15px;font-weight:700;color:#0F172A;margin-bottom:6px}}
-.q .a{{font-size:14px;color:#64748B;line-height:1.6}}
+.q{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:12px}}
+.q .t{{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}}
+.q .a{{font-size:14px;color:#93A4BC;line-height:1.6}}
 
 /* What's new card */
-.new{{background:linear-gradient(135deg,#1E88E5 0%,#1565C0 100%);border-radius:22px;padding:40px 32px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(30,136,229,.25);margin-bottom:80px}}
+.new{{background:linear-gradient(135deg,#1E88E5 0%,#1565C0 100%);border-radius:22px;padding:40px 32px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(30,136,229,.3);margin-bottom:80px}}
 .new .tag{{display:inline-block;background:rgba(255,255,255,.2);font-size:11px;font-weight:700;padding:6px 14px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}}
 .new h3{{font-size:24px;font-weight:800;margin-bottom:10px;letter-spacing:-.3px}}
 .new p{{font-size:15px;opacity:.9;max-width:520px;margin:0 auto 22px;line-height:1.6}}
-.new a{{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1E88E5;font-size:14px;font-weight:700;padding:12px 26px;border-radius:100px;text-decoration:none;transition:transform .15s}}
+.new a{{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1565C0;font-size:14px;font-weight:700;padding:12px 26px;border-radius:100px;text-decoration:none;transition:transform .15s}}
 .new a:hover{{transform:translateY(-1px)}}
 
 /* Footer */
-.foot{{border-top:1px solid #E2E8F0;padding:40px 0;text-align:center}}
-.foot .brand-sm{{font-size:14px;font-weight:700;color:#0F172A;margin-bottom:6px}}
-.foot .brand-sm span{{color:#1E88E5}}
-.foot .copy{{font-size:12px;color:#94A3B8}}
+.foot{{border-top:1px solid rgba(255,255,255,.08);padding:40px 0;text-align:center}}
+.foot .brand-sm{{font-size:14px;font-weight:700;color:#fff;margin-bottom:6px}}
+.foot .copy{{font-size:12px;color:#64748B}}
 .foot .links{{margin-top:14px;display:flex;gap:24px;justify-content:center;font-size:12px}}
-.foot .links a{{color:#64748B;text-decoration:none}}
-.foot .links a:hover{{color:#1E88E5}}
+.foot .links a{{color:#93A4BC;text-decoration:none}}
+.foot .links a:hover{{color:#42A5F5}}
 </style>
 </head>
 <body>
@@ -449,14 +447,14 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 <!-- Nav -->
 <div class="wrap">
   <nav class="nav">
-    <a href="/" class="brand"><div class="mark">&#127951;</div>Crec<span>K</span>Stars</a>
+    <a href="/" class="brand"><div class="mark">&#127951;</div>CRIXONE</a>
     <div class="links">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#who">Who it's for</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a href="/download/latest" class="cta">Download</a>
+    <a href="{store_url}" class="cta">Get the App</a>
   </nav>
 </div>
 
@@ -467,13 +465,13 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <h1>Your cricket match.<br/><span class="hl">Tracked ball-by-ball.</span></h1>
     <p class="sub">Score live matches, run full tournaments, and keep every stat of every player &mdash; all in one beautifully simple app. Built for gully cricket, club leagues and serious tournaments.</p>
     <div class="ctas">
-      <a href="/download/latest" class="btn-primary">
-        <svg viewBox="0 0 24 24"><path d="M5 20h14v-2H5v2zm7-18l-7 7h4v6h6v-6h4l-7-7z"/></svg>
-        Download for Android
+      <a href="{store_url}" class="btn-primary">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>
+        Get it on Google Play
       </a>
       <a href="#features" class="btn-secondary">See features &rarr;</a>
     </div>
-    <div class="meta">Free &middot; <b>Android APK</b> &middot; {short_note}</div>
+    <div class="meta">Free &middot; <b>Google Play</b> &middot; {short_note}</div>
   </section>
 </div>
 
@@ -493,7 +491,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="sec-head">
       <span class="eyebrow">Features</span>
       <h2>Everything you need for cricket</h2>
-      <p>From the first ball to the trophy lift &mdash; CrecKStars handles scoring, stats, standings and everything in between.</p>
+      <p>From the first ball to the trophy lift &mdash; CRIXONE handles scoring, stats, standings and everything in between.</p>
     </div>
     <div class="feats">
       <div class="f">
@@ -556,8 +554,8 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="steps">
       <div class="step">
         <div class="num">1</div>
-        <div class="t">Download &amp; Sign up</div>
-        <div class="d">Install the APK, verify your phone with OTP, and you&rsquo;re in &mdash; free forever, no credit card.</div>
+        <div class="t">Get it &amp; Sign up</div>
+        <div class="d">Install from Google Play, verify your phone with OTP, and you&rsquo;re in &mdash; free forever, no credit card.</div>
       </div>
       <div class="step">
         <div class="num">2</div>
@@ -579,7 +577,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="sec-head">
       <span class="eyebrow">Built for</span>
       <h2>Made for every cricketer</h2>
-      <p>Whether it&rsquo;s a weekend gully match or a 30-team inter-society tournament &mdash; CrecKStars scales with you.</p>
+      <p>Whether it&rsquo;s a weekend gully match or a 30-team inter-society tournament &mdash; CRIXONE scales with you.</p>
     </div>
     <div class="who">
       <div class="w"><div class="ic">&#127968;</div><div class="t">Gully Cricket</div><div class="d">Score your weekend friends&rsquo; match</div></div>
@@ -599,7 +597,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     </div>
     <div class="faq">
       <div class="q">
-        <div class="t">Is CrecKStars free?</div>
+        <div class="t">Is CRIXONE free?</div>
         <div class="a">Yes &mdash; completely free. No ads, no subscriptions, no hidden costs.</div>
       </div>
       <div class="q">
@@ -619,8 +617,8 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
         <div class="a">Yes. All connections use HTTPS encryption. Your account is protected by OTP verification, and we never sell your data.</div>
       </div>
       <div class="q">
-        <div class="t">How do I install the APK?</div>
-        <div class="a">Tap Download, allow installs from unknown sources (Settings &rarr; Security), then open the downloaded file. Takes under 30 seconds.</div>
+        <div class="t">How do I get the app?</div>
+        <div class="a">Tap &ldquo;Get it on Google Play&rdquo; and install like any other app &mdash; then sign up with your phone number. Takes under a minute.</div>
       </div>
     </div>
   </section>
@@ -632,9 +630,9 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="tag">What&rsquo;s new</div>
     <h3>Version {v} is here</h3>
     <p>{notes}</p>
-    <a href="/download/latest">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="#1E88E5"><path d="M5 20h14v-2H5v2zm7-18l-7 7h4v6h6v-6h4l-7-7z"/></svg>
-      Download v{v}
+    <a href="{store_url}">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>
+      Get it on Google Play
     </a>
   </div>
 </div>
@@ -642,13 +640,13 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 <!-- Footer -->
 <div class="wrap">
   <footer class="foot">
-    <div class="brand-sm">Crec<span>K</span>Stars</div>
-    <div class="copy">&copy; 2026 CrecKStars &middot; Score &middot; Track &middot; Win</div>
+    <div class="brand-sm">CRIXONE</div>
+    <div class="copy">&copy; 2026 CRIXONE &middot; Score &middot; Track &middot; Win</div>
     <div class="links">
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
-      <a href="/download/latest">Download</a>
+      <a href="{store_url}">Get the App</a>
     </div>
   </footer>
 </div>
@@ -658,7 +656,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 
 @app.get("/api")
 def api_root():
-    return {"message": "CreckStars API is running"}
+    return {"message": "CRIXONE API is running"}
 
 
 _health_cache = {"data": None, "ts": 0}
