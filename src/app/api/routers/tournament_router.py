@@ -145,6 +145,9 @@ async def create_tournament(
         extra['points_per_no_result'] = req.points_per_no_result
     if hasattr(req, 'has_third_place_playoff') and req.has_third_place_playoff is not None:
         extra['has_third_place_playoff'] = req.has_third_place_playoff
+    from src.services.points_service import PointsService
+    from src.app.api.config import POINTS_COST_TOURNAMENT
+    await PointsService.charge(session, user.id, POINTS_COST_TOURNAMENT, "tournament_create", "tournament")
     t = await TournamentService.create_tournament(
         session, user.id,
         name=req.name, tournament_type=req.tournament_type,

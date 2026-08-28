@@ -33,6 +33,12 @@ async def create_match(
     user=Depends(get_current_user),
 ):
     name_clean = (req.name or "").strip() or None
+    # Standalone/quick matches are charged at creation; tournament matches are
+    # generated in bulk and charged when each one is started (see the toss route).
+    if not req.tournament_id:
+        from src.services.points_service import PointsService
+        from src.app.api.config import POINTS_COST_MATCH
+        await PointsService.charge(session, user.id, POINTS_COST_MATCH, "match_create", "match")
     m = await MatchService.create_match(
         session, user.id,
         tournament_id=req.tournament_id, team_a_id=req.team_a_id, team_b_id=req.team_b_id,
@@ -280,6 +286,12 @@ async def record_toss(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user),
 ):
+    # Starting a tournament match costs points (charged once, on the first toss).
+    _match = await MatchService.get_match(session, match_id)
+    if getattr(_match, "tournament_id", None) and not getattr(_match, "toss_winner_id", None):
+        from src.services.points_service import PointsService
+        from src.app.api.config import POINTS_COST_SCHEDULED_MATCH
+        await PointsService.charge(session, user.id, POINTS_COST_SCHEDULED_MATCH, "scheduled_match_start", "match", match_id)
     m = await MatchService.record_toss(session, match_id, req.toss_winner_id, req.toss_decision, user_id=user.id)
     await MatchCache.invalidate_match(match_id)
     return {"message": "Toss recorded", "toss_winner_id": m.toss_winner_id, "toss_decision": m.toss_decision}

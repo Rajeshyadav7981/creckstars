@@ -32,6 +32,14 @@ ALGORITHM = _env("ALGORITHM", "HS256")
 ADMIN_USER_IDS = {
     int(x) for x in _env("ADMIN_USER_IDS", "").replace(" ", "").split(",") if x.isdigit()
 }
+
+# ── Points wallet: credits required to create/start matches & tournaments ──
+# Tune the costs here (or via env) without touching code. A charge deducts from
+# the user's points balance; insufficient balance blocks the action (HTTP 402).
+POINTS_SIGNUP_BONUS = _env_int("POINTS_SIGNUP_BONUS", 500)          # granted on registration
+POINTS_COST_MATCH = _env_int("POINTS_COST_MATCH", 10)              # start a standalone match
+POINTS_COST_TOURNAMENT = _env_int("POINTS_COST_TOURNAMENT", 100)   # create a tournament
+POINTS_COST_SCHEDULED_MATCH = _env_int("POINTS_COST_SCHEDULED_MATCH", 5)  # start a tournament match
 ACCESS_TOKEN_EXPIRE_MINUTES = _env_int("ACCESS_TOKEN_EXPIRE_MINUTES", 15)
 REFRESH_TOKEN_EXPIRE_MINUTES = _env_int("REFRESH_TOKEN_EXPIRE_MINUTES", 10080)
 

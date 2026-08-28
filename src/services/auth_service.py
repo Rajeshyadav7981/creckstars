@@ -34,6 +34,7 @@ def _user_response(user, token, refresh_token):
             "batting_style": getattr(user, 'batting_style', None),
             "bowling_style": getattr(user, 'bowling_style', None),
             "player_role": getattr(user, 'player_role', None),
+            "points": int(getattr(user, 'points', 0) or 0),
         },
     }
 
@@ -105,6 +106,11 @@ class AuthService:
             "bowling_style": bowling_style,
             "player_role": player_role,
         })
+
+        # Welcome credits so a new account can create matches/tournaments.
+        from src.services.points_service import PointsService
+        from src.app.api.config import POINTS_SIGNUP_BONUS
+        user.points = await PointsService.credit(session, user.id, POINTS_SIGNUP_BONUS, "signup_bonus")
 
         # Auto-link any stub player rows with the same mobile AND normalise
         # their name fields to the registering user's declared name. Rule:

@@ -45,6 +45,7 @@ class CachedUser:
     player_role: str | None = None
     followers_count: int = 0
     following_count: int = 0
+    points: int = 0
     created_at: Any = None
 
     @classmethod
@@ -59,7 +60,7 @@ _CACHE_FIELDS = (
     "mobile", "email", "profile",
     "bio", "city", "state_province", "country", "date_of_birth",
     "batting_style", "bowling_style", "player_role",
-    "followers_count", "following_count", "created_at",
+    "followers_count", "following_count", "points", "created_at",
 )
 
 
@@ -75,6 +76,7 @@ def _serialize_user_for_cache(user) -> dict:
     # Normalise counts so a cache hit never returns None for int fields.
     out["followers_count"] = int(out.get("followers_count") or 0)
     out["following_count"] = int(out.get("following_count") or 0)
+    out["points"] = int(out.get("points") or 0)
     return out
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")

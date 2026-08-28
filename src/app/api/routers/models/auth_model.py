@@ -55,6 +55,7 @@ class UserResponse(BaseModel):
     player_role: str | None = None
     followers_count: int = 0
     following_count: int = 0
+    points: int = 0
 
     model_config = {"from_attributes": True}
 

@@ -44,12 +44,26 @@ CREATE TABLE IF NOT EXISTS users (
     -- Social
     followers_count INTEGER DEFAULT 0,
     following_count INTEGER DEFAULT 0,
+    points INTEGER NOT NULL DEFAULT 0,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS ix_users_mobile ON users (mobile);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username_lower ON users (LOWER(username));
 CREATE INDEX IF NOT EXISTS ix_users_username_prefix ON users (username varchar_pattern_ops) WHERE username IS NOT NULL;
+
+-- Points wallet ledger (append-only; balances snapshot in balance_after)
+CREATE TABLE IF NOT EXISTS point_transactions (
+    id            SERIAL PRIMARY KEY,
+    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    delta         INTEGER NOT NULL,
+    reason        VARCHAR(40) NOT NULL,
+    ref_type      VARCHAR(20),
+    ref_id        INTEGER,
+    balance_after INTEGER NOT NULL,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_point_transactions_user ON point_transactions (user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS ix_users_full_name_lower ON users (LOWER(full_name) varchar_pattern_ops);
 -- Trigram search (fast ILIKE '%query%')
 CREATE INDEX IF NOT EXISTS ix_users_username_trgm ON users USING gin (username gin_trgm_ops);

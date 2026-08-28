@@ -14,6 +14,7 @@ from src.app.api.routers.notification_router import router as notification_route
 from src.app.api.routers.share_router import router as share_router
 from src.app.api.routers.telemetry_router import router as telemetry_router
 from src.app.api.routers.favorites_router import router as favorites_router
+from src.app.api.routers.points_router import router as points_router
 
 main_router = APIRouter()
 main_router.include_router(auth_router)
@@ -31,3 +32,4 @@ main_router.include_router(notification_router)
 main_router.include_router(share_router)
 main_router.include_router(telemetry_router)
 main_router.include_router(favorites_router)
+main_router.include_router(points_router)

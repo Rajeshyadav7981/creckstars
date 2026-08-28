@@ -25,6 +25,7 @@ class UserSchema(Base):
     player_role = Column(String(20), nullable=True)     # 'batsman' | 'bowler' | 'all_rounder' | 'wicket_keeper'
     followers_count = Column(Integer, default=0)
     following_count = Column(Integer, default=0)
+    points = Column(Integer, nullable=False, server_default="0")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
