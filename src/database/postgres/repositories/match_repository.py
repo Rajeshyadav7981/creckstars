@@ -47,6 +47,16 @@ class MatchRepository:
         return result.scalar_one_or_none()
 
     @staticmethod
+    async def get_by_id_for_update(session: AsyncSession, match_id: int) -> MatchSchema | None:
+        result = await session.execute(
+            select(MatchSchema)
+            .where(MatchSchema.id == match_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        return result.scalar_one_or_none()
+
+    @staticmethod
     async def get_by_code(session: AsyncSession, code: str) -> MatchSchema | None:
         result = await session.execute(select(MatchSchema).where(MatchSchema.match_code == code))
         return result.scalar_one_or_none()

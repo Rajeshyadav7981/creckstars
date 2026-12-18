@@ -9,8 +9,8 @@
 #   ./scripts/export_data.sh                  # -> ~/exports/creckstars-export-<ts>.tar.gz
 set -euo pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/home/ry128037/creckstars}"
-OUT_DIR="${OUT_DIR:-/home/ry128037/exports}"
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+OUT_DIR="${OUT_DIR:-$(dirname "$PROJECT_ROOT")/exports}"
 DB_NAME="${DB_NAME:-creckstars}"
 DB_USER="${DB_USER:-creckstars}"
 DB_HOST="${DB_HOST:-localhost}"

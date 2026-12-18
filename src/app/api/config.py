@@ -33,13 +33,39 @@ ADMIN_USER_IDS = {
     int(x) for x in _env("ADMIN_USER_IDS", "").replace(" ", "").split(",") if x.isdigit()
 }
 
-# ── Points wallet: credits required to create/start matches & tournaments ──
-# Tune the costs here (or via env) without touching code. A charge deducts from
-# the user's points balance; insufficient balance blocks the action (HTTP 402).
-POINTS_SIGNUP_BONUS = _env_int("POINTS_SIGNUP_BONUS", 500)          # granted on registration
-POINTS_COST_MATCH = _env_int("POINTS_COST_MATCH", 10)              # start a standalone match
-POINTS_COST_TOURNAMENT = _env_int("POINTS_COST_TOURNAMENT", 100)   # create a tournament
-POINTS_COST_SCHEDULED_MATCH = _env_int("POINTS_COST_SCHEDULED_MATCH", 5)  # start a tournament match
+# ── Points wallet ──
+# Live values are stored in the points_settings table (editable through the admin
+# API). These env values are only the fallback used when a key is missing there.
+POINTS_SIGNUP_BONUS = _env_int("POINTS_SIGNUP_BONUS", 500)
+POINTS_COST_MATCH = _env_int("POINTS_COST_MATCH", 10)
+POINTS_COST_TOURNAMENT = _env_int("POINTS_COST_TOURNAMENT", 100)
+POINTS_COST_SCHEDULED_MATCH = _env_int("POINTS_COST_SCHEDULED_MATCH", 5)
+WALLET_TIMEZONE = _env("WALLET_TIMEZONE", "Asia/Kolkata")
+
+_IS_PRODUCTION = ENVIRONMENT.lower() in ("production", "prod")
+_demo_default = "false" if _IS_PRODUCTION else "true"
+
+
+def _env_bool(key: str, default: str = "false") -> bool:
+    return _env(key, default).lower() in ("1", "true", "yes", "on")
+
+
+# ── Payments: Razorpay goes live as soon as its keys are set. Until then the
+# demo gateway (no money moves) is used when PAYMENTS_DEMO_ENABLED is on. ──
+RAZORPAY_KEY_ID = _env("RAZORPAY_KEY_ID")
+RAZORPAY_KEY_SECRET = _env("RAZORPAY_KEY_SECRET")
+RAZORPAY_WEBHOOK_SECRET = _env("RAZORPAY_WEBHOOK_SECRET")
+RAZORPAY_API_BASE = _env("RAZORPAY_API_BASE", "https://api.razorpay.com/v1").rstrip("/")
+PAYMENTS_DEMO_ENABLED = _env_bool("PAYMENTS_DEMO_ENABLED", _demo_default)
+PAYMENTS_BRAND_NAME = _env("PAYMENTS_BRAND_NAME", "CRIXONE")
+PUBLIC_BASE_URL = _env("PUBLIC_BASE_URL").rstrip("/")
+
+# ── Rewarded ads: AdMob server-side verification when enabled, else the demo
+# ad (a timed in-app placeholder) when ADS_DEMO_ENABLED is on. ──
+ADMOB_SSV_ENABLED = _env_bool("ADMOB_SSV_ENABLED")
+ADMOB_SSV_KEYS_URL = _env("ADMOB_SSV_KEYS_URL", "https://www.gstatic.com/admob/reward/verifier-keys.json")
+ADS_DEMO_ENABLED = _env_bool("ADS_DEMO_ENABLED", _demo_default)
+
 ACCESS_TOKEN_EXPIRE_MINUTES = _env_int("ACCESS_TOKEN_EXPIRE_MINUTES", 15)
 REFRESH_TOKEN_EXPIRE_MINUTES = _env_int("REFRESH_TOKEN_EXPIRE_MINUTES", 10080)
 
@@ -143,6 +169,8 @@ RATE_LIMITS = {
     "create_team":          _env("RATE_LIMIT_CREATE_TEAM", "20/minute"),
     "create_match":         _env("RATE_LIMIT_CREATE_MATCH", "20/minute"),
     "create_player":        _env("RATE_LIMIT_CREATE_PLAYER", "30/minute"),
+    "wallet_read":          _env("RATE_LIMIT_WALLET_READ", "60/minute"),
+    "wallet_write":         _env("RATE_LIMIT_WALLET_WRITE", "20/minute"),
 }
 
 
@@ -173,13 +201,18 @@ def validate_config():
     if not DB_HOST or not DB_USER or not DB_NAME:
         raise RuntimeError("[CONFIG] Database config incomplete. Check DB_HOST, DB_USER, DB_NAME in .env")
 
-    if CORS_ORIGINS == "*":
-        # Mobile apps (React Native) don't use browser CORS — '*' is safe
+    if is_production and CORS_ORIGINS == "*":
         warnings.warn("[CONFIG] CORS_ORIGINS is '*'. Fine for mobile APIs, restrict for web.", stacklevel=2)
 
-    if SECRET_KEY == "creckstars-secret-change-in-production" or CORS_ORIGINS == "*":
+    if is_production and PAYMENTS_DEMO_ENABLED and not (RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET):
         warnings.warn(
-            "[CONFIG] Running with development-mode settings. Do not use in production.",
+            "[CONFIG] PAYMENTS_DEMO_ENABLED in production — packs and plans are granted without payment. "
+            "Set RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET to take real payments.",
+            stacklevel=2,
+        )
+    if is_production and ADS_DEMO_ENABLED and not ADMOB_SSV_ENABLED:
+        warnings.warn(
+            "[CONFIG] ADS_DEMO_ENABLED in production — ad rewards are not verified by an ad network.",
             stacklevel=2,
         )
 

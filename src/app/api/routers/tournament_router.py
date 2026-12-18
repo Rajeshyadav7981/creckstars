@@ -145,9 +145,6 @@ async def create_tournament(
         extra['points_per_no_result'] = req.points_per_no_result
     if hasattr(req, 'has_third_place_playoff') and req.has_third_place_playoff is not None:
         extra['has_third_place_playoff'] = req.has_third_place_playoff
-    from src.services.points_service import PointsService
-    from src.app.api.config import POINTS_COST_TOURNAMENT
-    await PointsService.charge(session, user.id, POINTS_COST_TOURNAMENT, "tournament_create", "tournament")
     t = await TournamentService.create_tournament(
         session, user.id,
         name=req.name, tournament_type=req.tournament_type,
@@ -729,6 +726,8 @@ async def delete_match(
     if not match or match.tournament_id != tournament_id:
         raise HTTPException(status_code=404, detail="Match not found in this tournament")
 
+    from src.services.points_service import PointsService
+    await PointsService.refund_unstarted_matches(session, [match_id])
     await TournamentService.delete_match_data(session, match_id)
 
     # Drop every cache that referenced this match — otherwise viewers keep

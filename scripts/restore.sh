@@ -7,8 +7,8 @@
 # DESTRUCTIVE: drops & recreates the database. Stops the API first, restarts after.
 set -euo pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/home/ry128037/creckstars}"
-BACKUP_DIR="${BACKUP_DIR:-/home/ry128037/backups}"
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+BACKUP_DIR="${BACKUP_DIR:-$(dirname "$PROJECT_ROOT")/backups}"
 DB_NAME="${DB_NAME:-creckstars}"
 DB_USER="${DB_USER:-creckstars}"
 DB_HOST="${DB_HOST:-localhost}"

@@ -44,7 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
     -- Social
     followers_count INTEGER DEFAULT 0,
     following_count INTEGER DEFAULT 0,
-    points INTEGER NOT NULL DEFAULT 0,
+    points INTEGER NOT NULL DEFAULT 0 CONSTRAINT ck_users_points_non_negative CHECK (points >= 0),
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
 );
@@ -52,18 +52,148 @@ CREATE INDEX IF NOT EXISTS ix_users_mobile ON users (mobile);
 CREATE UNIQUE INDEX IF NOT EXISTS ix_users_username_lower ON users (LOWER(username));
 CREATE INDEX IF NOT EXISTS ix_users_username_prefix ON users (username varchar_pattern_ops) WHERE username IS NOT NULL;
 
--- Points wallet ledger (append-only; balances snapshot in balance_after)
+-- Points wallet ledger (append-only; one row per balance change)
 CREATE TABLE IF NOT EXISTS point_transactions (
-    id            SERIAL PRIMARY KEY,
-    user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    delta         INTEGER NOT NULL,
-    reason        VARCHAR(40) NOT NULL,
-    ref_type      VARCHAR(20),
-    ref_id        INTEGER,
-    balance_after INTEGER NOT NULL,
-    created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    id              SERIAL PRIMARY KEY,
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    delta           INTEGER NOT NULL,
+    reason          VARCHAR(40) NOT NULL,
+    ref_type        VARCHAR(20),
+    ref_id          INTEGER,
+    balance_after   INTEGER NOT NULL,
+    idempotency_key VARCHAR(120),
+    meta            JSONB,
+    reverses_id     INTEGER REFERENCES point_transactions(id) ON DELETE SET NULL,
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS ix_point_transactions_user ON point_transactions (user_id, created_at DESC);
+
+-- Wallet settings, catalog, payments and rewarded ads
+CREATE TABLE IF NOT EXISTS points_settings (
+    key         VARCHAR(60) PRIMARY KEY,
+    value       INTEGER NOT NULL CHECK (value >= 0),
+    description TEXT,
+    updated_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO points_settings (key, value, description) VALUES
+    ('signup_bonus', 500, 'Points granted on registration'),
+    ('cost_match', 10, 'Points to create a standalone match'),
+    ('cost_tournament', 100, 'Points to create a tournament'),
+    ('cost_scheduled_match', 5, 'Points to start a tournament match (first toss)'),
+    ('ad_reward_points', 5, 'Points earned per rewarded ad'),
+    ('ad_daily_limit', 10, 'Rewarded ads a user can be paid for per day (0 disables ads)'),
+    ('ad_cooldown_seconds', 30, 'Minimum gap between two rewarded ads'),
+    ('ad_min_watch_seconds', 15, 'Minimum watch time before a demo ad can be claimed'),
+    ('ad_session_ttl_seconds', 900, 'How long an ad session stays claimable')
+ON CONFLICT (key) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS point_packs (
+    id           SERIAL PRIMARY KEY,
+    code         VARCHAR(40) NOT NULL UNIQUE,
+    name         VARCHAR(80) NOT NULL,
+    points       INTEGER NOT NULL CHECK (points > 0),
+    bonus_points INTEGER NOT NULL DEFAULT 0 CHECK (bonus_points >= 0),
+    price_paise  INTEGER NOT NULL CHECK (price_paise > 0),
+    currency     VARCHAR(3) NOT NULL DEFAULT 'INR',
+    tag          VARCHAR(30),
+    is_active    BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order   INTEGER NOT NULL DEFAULT 0,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO point_packs (code, name, points, bonus_points, price_paise, tag, sort_order) VALUES
+    ('pack_100', 'Starter', 100, 0, 1900, NULL, 1),
+    ('pack_300', 'Match Day', 300, 20, 4900, 'Popular', 2),
+    ('pack_700', 'Tournament', 700, 80, 9900, 'Best value', 3),
+    ('pack_1500', 'Season', 1500, 250, 19900, NULL, 4)
+ON CONFLICT (code) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS subscription_plans (
+    id            SERIAL PRIMARY KEY,
+    code          VARCHAR(40) NOT NULL UNIQUE,
+    name          VARCHAR(80) NOT NULL,
+    period_days   INTEGER NOT NULL CHECK (period_days > 0),
+    price_paise   INTEGER NOT NULL CHECK (price_paise > 0),
+    currency      VARCHAR(3) NOT NULL DEFAULT 'INR',
+    bonus_points  INTEGER NOT NULL DEFAULT 0 CHECK (bonus_points >= 0),
+    waives_costs  BOOLEAN NOT NULL DEFAULT TRUE,
+    tag           VARCHAR(30),
+    is_active     BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order    INTEGER NOT NULL DEFAULT 0,
+    created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO subscription_plans (code, name, period_days, price_paise, bonus_points, waives_costs, tag, sort_order) VALUES
+    ('monthly', 'Monthly Pass', 30, 9900, 100, TRUE, NULL, 1),
+    ('yearly', 'Yearly Pass', 365, 79900, 1500, TRUE, 'Save 33%', 2)
+ON CONFLICT (code) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS payment_orders (
+    id                  SERIAL PRIMARY KEY,
+    user_id             INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind                VARCHAR(10) NOT NULL CHECK (kind IN ('pack', 'plan')),
+    item_id             INTEGER NOT NULL,
+    item_code           VARCHAR(40) NOT NULL,
+    item_name           VARCHAR(80) NOT NULL,
+    points              INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
+    period_days         INTEGER,
+    waives_costs        BOOLEAN NOT NULL DEFAULT FALSE,
+    amount_paise        INTEGER NOT NULL CHECK (amount_paise > 0),
+    currency            VARCHAR(3) NOT NULL DEFAULT 'INR',
+    provider            VARCHAR(20) NOT NULL,
+    provider_order_id   VARCHAR(80),
+    provider_payment_id VARCHAR(80),
+    checkout_token      VARCHAR(64) NOT NULL UNIQUE,
+    status              VARCHAR(12) NOT NULL DEFAULT 'created'
+                        CHECK (status IN ('created', 'paid', 'failed', 'refunded')),
+    idempotency_key     VARCHAR(120),
+    created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
+    paid_at             TIMESTAMPTZ,
+    refunded_at         TIMESTAMPTZ
+);
+
+CREATE TABLE IF NOT EXISTS user_subscriptions (
+    id           SERIAL PRIMARY KEY,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    plan_id      INTEGER NOT NULL REFERENCES subscription_plans(id),
+    order_id     INTEGER UNIQUE REFERENCES payment_orders(id) ON DELETE SET NULL,
+    plan_name    VARCHAR(80) NOT NULL,
+    waives_costs BOOLEAN NOT NULL DEFAULT TRUE,
+    status       VARCHAR(12) NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'cancelled')),
+    starts_at    TIMESTAMPTZ NOT NULL,
+    ends_at      TIMESTAMPTZ NOT NULL,
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    CHECK (ends_at > starts_at)
+);
+
+CREATE TABLE IF NOT EXISTS ad_reward_sessions (
+    id              SERIAL PRIMARY KEY,
+    user_id         INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    nonce           VARCHAR(64) NOT NULL UNIQUE,
+    provider        VARCHAR(20) NOT NULL,
+    provider_txn_id VARCHAR(120),
+    points          INTEGER NOT NULL CHECK (points >= 0),
+    status          VARCHAR(12) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'rewarded')),
+    created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at      TIMESTAMPTZ NOT NULL,
+    rewarded_at     TIMESTAMPTZ
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_point_transactions_idem ON point_transactions (idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_point_transactions_reverses ON point_transactions (reverses_id) WHERE reverses_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_point_transactions_ref ON point_transactions (ref_type, ref_id) WHERE ref_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_point_transactions_user_id ON point_transactions (user_id, id DESC);
+CREATE INDEX IF NOT EXISTS ix_payment_orders_user ON payment_orders (user_id, id DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_orders_provider_order ON payment_orders (provider, provider_order_id) WHERE provider_order_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_orders_provider_payment ON payment_orders (provider, provider_payment_id) WHERE provider_payment_id IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_payment_orders_user_idem ON payment_orders (user_id, idempotency_key) WHERE idempotency_key IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_user_subscriptions_active ON user_subscriptions (user_id, ends_at DESC) WHERE status = 'active';
+CREATE UNIQUE INDEX IF NOT EXISTS uq_ad_reward_sessions_txn ON ad_reward_sessions (provider, provider_txn_id) WHERE provider_txn_id IS NOT NULL;
+CREATE INDEX IF NOT EXISTS ix_ad_reward_sessions_rewarded ON ad_reward_sessions (user_id, rewarded_at DESC) WHERE status = 'rewarded';
+CREATE INDEX IF NOT EXISTS ix_ad_reward_sessions_pending ON ad_reward_sessions (user_id, created_at DESC) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS ix_users_full_name_lower ON users (LOWER(full_name) varchar_pattern_ops);
 -- Trigram search (fast ILIKE '%query%')
 CREATE INDEX IF NOT EXISTS ix_users_username_trgm ON users USING gin (username gin_trgm_ops);

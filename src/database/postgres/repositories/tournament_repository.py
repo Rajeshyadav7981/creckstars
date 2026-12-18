@@ -9,9 +9,13 @@ from src.database.postgres.schemas.team_schema import TeamSchema
 class TournamentRepository:
 
     @staticmethod
-    async def create(session: AsyncSession, data: dict) -> TournamentSchema:
+    async def create(session: AsyncSession, data: dict, commit: bool = True) -> TournamentSchema:
         tournament = TournamentSchema(**data)
         session.add(tournament)
+        if not commit:
+            await session.flush()
+            await session.refresh(tournament)
+            return tournament
         await session.commit()
         await session.refresh(tournament)
         return tournament

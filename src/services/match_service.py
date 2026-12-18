@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.postgres.repositories.match_repository import MatchRepository
 from src.database.postgres.repositories.innings_repository import InningsRepository
 from src.database.postgres.repositories.scorecard_repository import ScorecardRepository
+from src.services.points_service import PointsService
 from src.utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -29,6 +30,10 @@ class MatchService:
         kwargs["scorer_user_id"] = user_id
         # Repository generates match_code under the DB unique constraint.
         match = await MatchRepository.create(session, kwargs)
+        # Standalone matches are paid for at creation; tournament matches are
+        # generated in bulk and paid for when each one is started (first toss).
+        if not tournament_id:
+            await PointsService.charge_action(session, user_id, "match", match.id)
         await session.commit()
         return match
 
@@ -55,7 +60,8 @@ class MatchService:
 
     @staticmethod
     async def record_toss(session: AsyncSession, match_id: int, toss_winner_id: int, toss_decision: str, user_id: int = None):
-        match = await MatchRepository.get_by_id(session, match_id)
+        # Row lock: two simultaneous first tosses must not both pass the checks.
+        match = await MatchRepository.get_by_id_for_update(session, match_id)
         if not match:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Match not found")
         if user_id:
@@ -66,6 +72,8 @@ class MatchService:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Toss decision must be 'bat' or 'bowl'")
         if toss_winner_id not in (match.team_a_id, match.team_b_id):
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Toss winner must be one of the match teams")
+        if match.tournament_id and user_id:
+            await PointsService.charge_action(session, user_id, "scheduled_match", match_id)
         result = await MatchRepository.update(session, match_id, {
             "toss_winner_id": toss_winner_id,
             "toss_decision": toss_decision,

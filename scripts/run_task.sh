@@ -17,7 +17,7 @@
 #     you never hold long locks against the live tables.
 set -euo pipefail
 
-PROJECT_ROOT="${PROJECT_ROOT:-/home/ry128037/creckstars}"
+PROJECT_ROOT="${PROJECT_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 PY="${PROJECT_ROOT}/venv/bin/python"
 SCRIPT="${1:?usage: run_task.sh <path/to/script.py> [args...]}"
 shift || true

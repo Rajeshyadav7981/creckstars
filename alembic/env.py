@@ -44,6 +44,9 @@ import src.database.postgres.schemas.fall_of_wicket_schema  # noqa: F401, E402
 import src.database.postgres.schemas.partnership_schema  # noqa: F401, E402
 import src.database.postgres.schemas.post_schema  # noqa: F401, E402
 import src.database.postgres.schemas.push_token_schema  # noqa: F401, E402
+import src.database.postgres.schemas.points_schema  # noqa: F401, E402
+import src.database.postgres.schemas.billing_schema  # noqa: F401, E402
+import src.database.postgres.schemas.ad_reward_schema  # noqa: F401, E402
 
 config = context.config
 config.set_main_option("sqlalchemy.url", ASYNC_DATABASE_URL)

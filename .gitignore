@@ -20,3 +20,7 @@ uploads/
 # Throwaway OTP test artifacts (contain live tokens) — never commit
 .verifynow_test.json
 test_verifynow.py
+
+# Local env backups
+.env.*
+!.env.example

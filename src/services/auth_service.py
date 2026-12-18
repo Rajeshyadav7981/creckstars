@@ -109,8 +109,7 @@ class AuthService:
 
         # Welcome credits so a new account can create matches/tournaments.
         from src.services.points_service import PointsService
-        from src.app.api.config import POINTS_SIGNUP_BONUS
-        user.points = await PointsService.credit(session, user.id, POINTS_SIGNUP_BONUS, "signup_bonus")
+        user.points = await PointsService.grant_signup_bonus(session, user.id)
 
         # Auto-link any stub player rows with the same mobile AND normalise
         # their name fields to the registering user's declared name. Rule:

@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.database.postgres.repositories.tournament_repository import TournamentRepository
 from src.database.postgres.repositories.team_repository import TeamRepository
 from src.database.postgres.repositories.match_repository import MatchRepository
+from src.services.points_service import PointsService
 
 
 def _generate_code(prefix: str = "T") -> str:
@@ -24,7 +25,10 @@ class TournamentService:
             if not existing:
                 kwargs["tournament_code"] = code
                 break
-        return await TournamentRepository.create(session, kwargs)
+        tournament = await TournamentRepository.create(session, kwargs, commit=False)
+        await PointsService.charge_action(session, user_id, "tournament", tournament.id)
+        await session.commit()
+        return tournament
 
     @staticmethod
     async def get_tournament(session: AsyncSession, tournament_id: int):
@@ -427,6 +431,7 @@ class TournamentService:
             {"sid": stage_id, "tid": tournament_id},
         )
         mids = [r[0] for r in res.all()]
+        await PointsService.refund_unstarted_matches(session, mids)
         for mid in mids:
             await TournamentService._delete_match_rows(session, mid)
         await session.execute(
@@ -446,6 +451,7 @@ class TournamentService:
         from src.database.postgres.repositories.tournament_stage_repository import TournamentStageRepository
         res = await session.execute(text("SELECT id FROM matches WHERE stage_id = :sid"), {"sid": stage_id})
         mids = [r[0] for r in res.all()]
+        await PointsService.refund_unstarted_matches(session, mids)
         for mid in mids:
             await TournamentService._delete_match_rows(session, mid)
         await session.execute(
