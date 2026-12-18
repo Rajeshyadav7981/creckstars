@@ -112,7 +112,7 @@ WorkingDirectory=${PROJECT_ROOT}
 EnvironmentFile=${ENV_FILE}
 Environment=PATH=${PROJECT_ROOT}/venv/bin:/usr/bin:/bin
 ExecStartPre=${PROJECT_ROOT}/scripts/migrate.sh
-ExecStart=${PROJECT_ROOT}/venv/bin/uvicorn src.app.api.fastapi_app:app --host 127.0.0.1 --port 7981 --workers 2
+ExecStart=${PROJECT_ROOT}/venv/bin/uvicorn src.app.api.fastapi_app:app --host 127.0.0.1 --port 7981
 KillSignal=SIGTERM
 TimeoutStopSec=45
 Restart=always
