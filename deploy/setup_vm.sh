@@ -48,7 +48,10 @@ fi
 "${PROJECT_ROOT}/venv/bin/pip" install -q --upgrade pip
 "${PROJECT_ROOT}/venv/bin/pip" install -q -r requirements.txt
 
-log ".env"
+RAM_MB="$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)"
+env_value() { grep -E "^$1=" "$ENV_FILE" | head -1 | cut -d= -f2-; }
+
+log ".env (server has ${RAM_MB} MB RAM)"
 if [ ! -f "$ENV_FILE" ]; then
   SECRET_KEY="$(openssl rand -hex 48)"
   DB_PASSWORD="$(openssl rand -hex 24)"
@@ -57,6 +60,17 @@ if [ ! -f "$ENV_FILE" ]; then
       -e "s|__API_DOMAIN__|${API_DOMAIN}|g" \
       -e "s|__WEB_DOMAIN__|${WEB_DOMAIN}|g" \
       deploy/env.production.example > "$ENV_FILE"
+  if [ "$RAM_MB" -lt 1500 ]; then
+    SIZING="1 5 5"
+  elif [ "$RAM_MB" -lt 6000 ]; then
+    SIZING="2 10 5"
+  else
+    SIZING="4 15 5"
+  fi
+  read -r WORKERS POOL OVERFLOW <<< "$SIZING"
+  sed -i -e "s|^WEB_CONCURRENCY=.*|WEB_CONCURRENCY=${WORKERS}|" \
+         -e "s|^DB_POOL_SIZE=.*|DB_POOL_SIZE=${POOL}|" \
+         -e "s|^DB_MAX_OVERFLOW=.*|DB_MAX_OVERFLOW=${OVERFLOW}|" "$ENV_FILE"
   chmod 600 "$ENV_FILE"
   echo "created ${ENV_FILE} with a generated SECRET_KEY and DB_PASSWORD"
 else
@@ -74,6 +88,50 @@ fi
 if [ -z "$($PSQL -d postgres -Atc "SELECT 1 FROM pg_database WHERE datname='${DB_NAME}'")" ]; then
   $PSQL -d postgres -c "CREATE DATABASE ${DB_NAME} OWNER ${DB_USER}"
 fi
+
+log "postgres and redis limits"
+WORKERS="$(env_value WEB_CONCURRENCY)"; WORKERS="${WORKERS:-2}"
+POOL="$(env_value DB_POOL_SIZE)"; POOL="${POOL:-10}"
+OVERFLOW="$(env_value DB_MAX_OVERFLOW)"; OVERFLOW="${OVERFLOW:-5}"
+APP_CONNS=$(( WORKERS * (POOL + OVERFLOW) ))
+ROLE_LIMIT=$(( APP_CONNS + 5 ))
+PG_MAX_CONNS=$(( ROLE_LIMIT + 8 ))
+SHARED_BUFFERS=$(( RAM_MB / 8 ))
+[ "$SHARED_BUFFERS" -lt 64 ] && SHARED_BUFFERS=64
+[ "$SHARED_BUFFERS" -gt 1024 ] && SHARED_BUFFERS=1024
+REDIS_MAX=$(( RAM_MB / 16 ))
+[ "$REDIS_MAX" -lt 64 ] && REDIS_MAX=64
+[ "$REDIS_MAX" -gt 512 ] && REDIS_MAX=512
+
+$PSQL -d postgres -c "ALTER ROLE ${DB_USER} CONNECTION LIMIT ${ROLE_LIMIT}"
+PG_CONF_DIR="$(dirname "$($PSQL -d postgres -Atc 'SHOW config_file')")/conf.d"
+sudo mkdir -p "$PG_CONF_DIR"
+PG_MAIN_CONF="$(dirname "$PG_CONF_DIR")/postgresql.conf"
+sudo grep -qE "^include_dir *= *'conf.d'" "$PG_MAIN_CONF" || echo "include_dir = 'conf.d'" | sudo tee -a "$PG_MAIN_CONF" >/dev/null
+sudo tee "${PG_CONF_DIR}/crixone.conf" >/dev/null <<PGCONF
+max_connections = ${PG_MAX_CONNS}
+shared_buffers = ${SHARED_BUFFERS}MB
+effective_cache_size = $(( RAM_MB / 2 ))MB
+work_mem = 4MB
+maintenance_work_mem = 64MB
+PGCONF
+if [ "$($PSQL -d postgres -Atc 'SHOW max_connections')" != "$PG_MAX_CONNS" ] \
+   || [ "$($PSQL -d postgres -Atc 'SHOW shared_buffers')" != "${SHARED_BUFFERS}MB" ]; then
+  sudo systemctl stop creckstars 2>/dev/null || true
+  sudo systemctl restart postgresql
+fi
+echo "postgres: max_connections=${PG_MAX_CONNS}, app role limit=${ROLE_LIMIT}, shared_buffers=${SHARED_BUFFERS}MB"
+
+REDIS_CONF=/etc/redis/redis.conf
+if [ -f "$REDIS_CONF" ]; then
+  sudo sed -i -e '/^maxmemory /d' -e '/^maxmemory-policy /d' "$REDIS_CONF"
+  printf 'maxmemory %smb\nmaxmemory-policy volatile-lru\n' "$REDIS_MAX" | sudo tee -a "$REDIS_CONF" >/dev/null
+  sudo systemctl restart redis-server
+  echo "redis: maxmemory=${REDIS_MAX}mb, policy=volatile-lru"
+else
+  echo "redis config not found at ${REDIS_CONF}: set maxmemory ${REDIS_MAX}mb manually"
+fi
+
 $PSQL -d "$DB_NAME" -c "CREATE EXTENSION IF NOT EXISTS pg_trgm" \
                     -c "CREATE EXTENSION IF NOT EXISTS cube" \
                     -c "CREATE EXTENSION IF NOT EXISTS earthdistance"
