@@ -186,6 +186,44 @@ async def test_tournament_toss_is_charged_once_and_refunded_on_delete(client):
         assert await _ledger_is_consistent(user_id)
 
 
+async def test_tournament_match_started_without_toss_is_still_charged_once(client):
+    async with _new_user(client) as (user_id, headers):
+        costs = (await client.get("/api/points", headers=headers)).json()["costs"]
+        a, b = await _teams(client, headers)
+        players = []
+        for i in range(3):
+            r = await client.post("/api/players", headers=headers, json={"first_name": f"NoToss{i}", "is_guest": True})
+            assert r.status_code in (200, 201), r.text
+            players.append(r.json()["id"])
+
+        r = await client.post("/api/tournaments", headers=headers, json={"name": "No Toss Cup"})
+        assert r.status_code == 200, r.text
+        r = await client.post("/api/matches", headers=headers, json={
+            "tournament_id": r.json()["id"], "team_a_id": a, "team_b_id": b, "overs": 6,
+        })
+        assert r.status_code == 200, r.text
+        match_id = r.json()["id"]
+        before = await _balance(client, headers)
+
+        r = await client.post(f"/api/matches/{match_id}/start-innings", headers=headers, json={
+            "batting_team_id": a, "striker_id": players[0], "non_striker_id": players[1], "bowler_id": players[2],
+        })
+        assert r.status_code == 200, r.text
+        assert await _balance(client, headers) == before - costs["scheduled_match"]
+        charges = await _sql(
+            "SELECT COUNT(*) FROM point_transactions WHERE user_id = :u AND idempotency_key = :k",
+            {"u": user_id, "k": f"scheduled_match_start:{match_id}"},
+        )
+        assert charges[0][0] == 1
+        assert await _ledger_is_consistent(user_id)
+
+        for table in ("partnerships", "batting_scorecards", "bowling_scorecards", "overs"):
+            await _sql(f"DELETE FROM {table} WHERE innings_id IN (SELECT id FROM innings WHERE match_id = :m)", {"m": match_id})
+        for table in ("match_events", "match_squads", "innings"):
+            await _sql(f"DELETE FROM {table} WHERE match_id = :m", {"m": match_id})
+        await _sql("DELETE FROM players WHERE id = ANY(:ids)", {"ids": players})
+
+
 async def test_pack_purchase_is_idempotent_and_credited_once(client):
     async with _new_user(client) as (user_id, headers):
         overview = (await client.get("/api/points/overview", headers=headers)).json()

@@ -115,6 +115,8 @@ class MatchService:
             MatchService._check_owner(match, user_id)
 
         innings_number = (match.current_innings or 0) + 1
+        if innings_number == 1 and match.tournament_id and user_id:
+            await PointsService.charge_action(session, user_id, "scheduled_match", match_id)
         # Regular match: max 2 innings. Super over adds innings 3, 4, 5, 6, etc.
         if innings_number > 2 and innings_number % 2 == 1:
             # Odd super over innings (3, 5, 7) - this is the first SO innings of a pair, OK
