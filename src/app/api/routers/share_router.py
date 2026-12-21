@@ -19,7 +19,7 @@ Flow for shared link:
 from fastapi import APIRouter, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from src.app.api.config import (
-    APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT,
+    APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT, WEB_APP_URL,
     get_app_version_info, get_store_url,
 )
 from src.utils.logger import get_logger
@@ -96,6 +96,27 @@ def _build_redirect_html(
     title = _html.escape(title or "")
     description = _html.escape(description or "")
     og_image = _html.escape(og_image or "", quote=True)
+    if WEB_APP_URL:
+        web_url = _html.escape(f"{WEB_APP_URL}/{deep_link_path}", quote=True)
+        return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>{title} - CRIXONE</title>
+  <meta property="og:title" content="{title}"/>
+  <meta property="og:description" content="{description}"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:image" content="{og_image}"/>
+  <meta property="og:site_name" content="CRIXONE"/>
+  <meta name="twitter:card" content="summary"/>
+  <meta http-equiv="refresh" content="0;url={web_url}"/>
+</head>
+<body style="background:#0D0D0D;color:#fff;font-family:sans-serif;text-align:center;padding-top:40vh">
+  <a href="{web_url}" style="color:#42A5F5">Open {title} on CRIXONE</a>
+  <script>window.location.replace("{web_url}");</script>
+</body>
+</html>"""
     intent_uri = (
         f"intent://{deep_link_path}"
         f"#Intent;scheme={APP_SCHEME};package={APP_PACKAGE_NAME};end"
