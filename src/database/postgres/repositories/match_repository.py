@@ -212,6 +212,7 @@ class MatchRepository:
             select(MatchSchema).options(load_only(
                 MatchSchema.id, MatchSchema.team_a_id, MatchSchema.team_b_id,
                 MatchSchema.winner_id, MatchSchema.result_type, MatchSchema.status,
+                MatchSchema.overs,
             ))
             .where(MatchSchema.tournament_id == tournament_id, MatchSchema.status == "completed")
             .order_by(MatchSchema.created_at)
@@ -226,7 +227,7 @@ class MatchRepository:
             select(InningsSchema).options(load_only(
                 InningsSchema.match_id, InningsSchema.batting_team_id,
                 InningsSchema.bowling_team_id, InningsSchema.total_runs,
-                InningsSchema.total_overs,
+                InningsSchema.total_overs, InningsSchema.innings_number,
             ))
             .join(MatchSchema, InningsSchema.match_id == MatchSchema.id)
             .where(MatchSchema.tournament_id == tournament_id, MatchSchema.status == "completed")
