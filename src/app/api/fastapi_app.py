@@ -444,43 +444,40 @@ async def terms_of_service():
     return HTMLResponse(_legal_html("Terms of Service", "3 July 2026", _TERMS_BODY))
 
 
+_LANDING_TEMPLATE = open(os.path.join(_BRAND_DIR, "landing.html"), encoding="utf-8").read()
+
+
 @app.get("/", response_class=HTMLResponse)
 async def root(request: Request):
-    """Landing page — shareable link to download the app."""
-    from fastapi.responses import HTMLResponse
-    from src.app.api.config import get_app_version_info, get_store_url
-    info = get_app_version_info()
-    v = info["latest_version"]
-    notes = info["release_notes"]
-    short_note = notes.split('.')[0] if '.' in notes else notes
-    from src.app.api.config import APP_DOWNLOAD_URL, PUBLIC_BASE_URL, WEB_APP_URL
     import json as _json
+    from src.app.api.config import APP_DOWNLOAD_URL, PUBLIC_BASE_URL, WEB_APP_URL, get_app_version_info, get_store_url
     base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
     web = WEB_APP_URL
-    has_app = bool(APP_DOWNLOAD_URL)
-    store_url = get_store_url() if has_app else (f"{web}/register" if web else "#features")
-    play_svg = '''<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>'''
-    play_btn = f'<a href="{store_url}" class="btn-primary">{play_svg}Get it on Google Play</a>' if has_app else ""
+    store = APP_DOWNLOAD_URL
+    play = f'<a href="{store}" class="btn btn-g btn-lg">Get it on Google Play</a>' if store else ""
     if web:
-        nav_cta = f'<a href="{web}/login" class="login">Log in</a><a href="{web}/register" class="cta">Sign up</a>'
-        hero_ctas = (
-            f'<a href="{web}/register" class="btn-primary">Sign up free</a>'
-            f'<a href="{web}/login" class="btn-secondary">Log in</a>' + play_btn.replace("btn-primary", "btn-secondary")
-        )
-        get_label = "Get the App" if has_app else "Sign up free"
-        where = "Web &middot; Google Play" if has_app else "Works in any browser &middot; Android app coming soon"
-        step1 = "Open CRIXONE in your browser" + (" or install from Google Play" if has_app else "") + ", verify your phone with OTP, and you&rsquo;re in &mdash; free, no credit card."
-        faq_q = "How do I start?"
-        faq_a = "Tap &ldquo;Sign up free&rdquo;, enter your phone number and verify it with the OTP. It works in the browser on any phone or computer" + (", and on Android from Google Play." if has_app else ". The Android app is coming soon.")
-        desc_tail = "Free to use in your browser" + (" and on Google Play." if has_app else ".")
+        nav_auth = f'<a href="{web}/login" class="btn-t">Log in</a><a href="{web}/register" class="btn btn-p btn-sm">Sign up free</a>'
+        hero_ctas = f'<a href="{web}/register" class="btn btn-p btn-lg">Sign up free</a><a href="{web}/login" class="btn btn-g btn-lg">Log in</a>' + play
+        band_ctas = f'<a href="{web}/register" class="btn btn-w btn-lg">Create free account</a><a href="{web}/login" class="btn btn-o btn-lg">Log in</a>'
+        foot_links = f'<a class="l" href="{web}/register">Sign up</a><a class="l" href="{web}/login">Log in</a>'
+        foot_links += f'<a class="l" href="{store}">Android app</a>' if store else ""
+        platform_note = "On the web and on Android" if store else "Works in any browser &middot; Android app coming soon"
+        step1 = "Open CRIXONE in your browser" + (" or install the Android app" if store else "") + ", enter your mobile number and verify it with the OTP."
+        start_q = "How do I start?"
+        start_a = "Tap &ldquo;Sign up free&rdquo;, enter your mobile number and verify it with the OTP. Then create a match or a tournament and start scoring."
+        devices_a = "Any phone, tablet or computer with a modern browser, including iPhone and Android." + (" There is also an Android app on Google Play." if store else " An Android app is coming soon.")
+        desc_tail = "Free to start in your browser" + (" and on Google Play." if store else ".")
     else:
-        nav_cta = f'<a href="{store_url}" class="cta">Get the App</a>'
-        hero_ctas = play_btn + '<a href="#features" class="btn-secondary">See features &rarr;</a>'
-        get_label = "Get the App"
-        where = "Google Play"
-        step1 = "Install from Google Play, verify your phone with OTP, and you&rsquo;re in &mdash; free forever, no credit card."
-        faq_q = "How do I get the app?"
-        faq_a = "Tap &ldquo;Get it on Google Play&rdquo; and install like any other app &mdash; then sign up with your phone number. Takes under a minute."
+        store = store or get_store_url()
+        nav_auth = f'<a href="{store}" class="btn btn-p btn-sm">Get the app</a>'
+        hero_ctas = f'<a href="{store}" class="btn btn-p btn-lg">Get it on Google Play</a><a href="#features" class="btn btn-g btn-lg">See features</a>'
+        band_ctas = f'<a href="{store}" class="btn btn-w btn-lg">Get it on Google Play</a>'
+        foot_links = f'<a class="l" href="{store}">Android app</a>'
+        platform_note = "Available on Google Play"
+        step1 = "Install CRIXONE from Google Play, enter your mobile number and verify it with the OTP."
+        start_q = "How do I get the app?"
+        start_a = "Tap &ldquo;Get it on Google Play&rdquo;, install it, then sign up with your mobile number."
+        devices_a = "Android phones, through Google Play."
         desc_tail = "Free on Google Play."
     ld = _json.dumps({
         "@context": "https://schema.org", "@type": "WebApplication", "name": "CRIXONE",
@@ -488,335 +485,16 @@ async def root(request: Request):
         "description": "Live ball-by-ball cricket scoring, tournament management, team stats and leaderboards.",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
     })
-    return HTMLResponse(f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
-<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats and leaderboards. {desc_tail}"/>
-<link rel="canonical" href="{base}/"/>
-<meta property="og:url" content="{base}/"/>
-<meta name="twitter:card" content="summary"/>
-<script type="application/ld+json">{ld}</script>
-<meta name="theme-color" content="#010006"/>
-<link rel="icon" type="image/png" href="/favicon.png"/>
-<link rel="apple-touch-icon" href="/logo.png"/>
-<meta property="og:image" content="{base}/logo.png"/>
-<meta property="og:title" content="CRIXONE &mdash; Live Cricket Scoring"/>
-<meta property="og:description" content="Score live matches, run tournaments, track every run & wicket."/>
-<meta property="og:type" content="website"/>
-<meta property="og:site_name" content="CRIXONE"/>
-<style>
-*{{margin:0;padding:0;box-sizing:border-box}}
-html{{scroll-behavior:smooth}}
-body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0A1628;color:#EAF0F8;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}}
+    html = _LANDING_TEMPLATE
+    for key, value in {
+        "BASE": base, "LD": ld, "DESC_TAIL": desc_tail, "NAV_AUTH": nav_auth, "HERO_CTAS": hero_ctas,
+        "BAND_CTAS": band_ctas, "FOOT_LINKS": foot_links, "PLATFORM_NOTE": platform_note, "STEP1": step1,
+        "START_Q": start_q, "START_A": start_a, "DEVICES_A": devices_a,
+        "VERSION": get_app_version_info()["latest_version"],
+    }.items():
+        html = html.replace("{{" + key + "}}", value)
+    return HTMLResponse(html)
 
-.wrap{{max-width:1080px;margin:0 auto;padding:0 24px}}
-
-/* Nav */
-.nav{{display:flex;align-items:center;justify-content:space-between;padding:22px 0}}
-.brand{{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;letter-spacing:-.3px;color:#fff;text-decoration:none}}
-.brand .mark{{width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:0 6px 18px rgba(30,136,229,.4)}}
-.nav .links{{display:flex;gap:28px;font-size:14px;font-weight:500}}
-.nav .links a{{color:#93A4BC;text-decoration:none;transition:color .15s}}
-.nav .links a:hover{{color:#42A5F5}}
-.nav .cta{{background:#1E88E5;color:#fff;padding:9px 18px;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(30,136,229,.4);transition:transform .15s}}
-.nav .cta:hover{{transform:translateY(-1px)}}
-.nav .auth{{display:flex;align-items:center;gap:16px}}
-.nav .login{{color:#EAF0F8;font-size:13px;font-weight:600;text-decoration:none}}
-.nav .login:hover{{color:#42A5F5}}
-@media(max-width:720px){{.nav .links{{display:none}}}}
-
-/* Hero */
-.hero{{padding:60px 0 80px;text-align:center;position:relative}}
-.hero::before{{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:820px;height:520px;background:radial-gradient(ellipse at center,rgba(30,136,229,.22) 0%,transparent 62%);pointer-events:none;z-index:0}}
-.hero > *{{position:relative;z-index:1}}
-.hero-logo{{display:block;width:120px;height:120px;border-radius:27px;margin:0 auto 26px;box-shadow:0 20px 55px rgba(30,136,229,.45)}}
-.badge{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);color:#42A5F5;font-size:12px;font-weight:700;padding:8px 16px;border-radius:100px;margin-bottom:24px}}
-.badge .dot{{width:6px;height:6px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}}
-.hero h1{{font-size:52px;font-weight:800;letter-spacing:-1.5px;line-height:1.05;color:#fff;margin-bottom:20px}}
-.hero h1 .hl{{background:linear-gradient(135deg,#42A5F5,#1E88E5);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}}
-.hero p.sub{{font-size:18px;color:#93A4BC;max-width:600px;margin:0 auto 36px;line-height:1.6}}
-.hero .ctas{{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}}
-.hero .btn-primary{{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#0A1628;font-size:15px;font-weight:800;padding:14px 30px;border-radius:100px;text-decoration:none;box-shadow:0 12px 34px rgba(0,0,0,.4);transition:all .2s}}
-.hero .btn-primary:hover{{transform:translateY(-2px);box-shadow:0 16px 40px rgba(30,136,229,.35)}}
-.hero .btn-primary svg{{width:22px;height:22px}}
-.hero .btn-secondary{{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);color:#EAF0F8;font-size:14px;font-weight:600;padding:16px 24px;border-radius:100px;text-decoration:none;border:1px solid rgba(255,255,255,.14);transition:all .2s}}
-.hero .btn-secondary:hover{{border-color:#42A5F5;color:#42A5F5}}
-.hero .meta{{margin-top:20px;font-size:12px;color:#7C8DA6;font-weight:500}}
-.hero .meta b{{color:#EAF0F8}}
-@media(max-width:720px){{.hero h1{{font-size:36px}}.hero p.sub{{font-size:16px}}}}
-
-/* Stat strip */
-.stats{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:0 0 80px}}
-.stat{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:24px 16px;text-align:center}}
-.stat .n{{font-size:28px;font-weight:800;color:#fff;letter-spacing:-.5px}}
-.stat .l{{font-size:11px;color:#7C8DA6;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:6px}}
-@media(max-width:720px){{.stats{{grid-template-columns:repeat(2,1fr)}}}}
-
-/* Section heads */
-.sec{{margin:0 0 80px}}
-.sec-head{{text-align:center;margin-bottom:48px}}
-.sec-head .eyebrow{{display:inline-block;font-size:12px;font-weight:700;color:#42A5F5;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}}
-.sec-head h2{{font-size:36px;font-weight:800;color:#fff;letter-spacing:-1px;line-height:1.15}}
-.sec-head p{{font-size:16px;color:#93A4BC;margin-top:12px;max-width:560px;margin-left:auto;margin-right:auto;line-height:1.6}}
-@media(max-width:720px){{.sec-head h2{{font-size:28px}}}}
-
-/* Features grid */
-.feats{{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}}
-.f{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:28px 24px;transition:all .2s}}
-.f:hover{{border-color:rgba(66,165,245,.5);transform:translateY(-4px);box-shadow:0 20px 40px rgba(0,0,0,.35)}}
-.f .ic{{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,rgba(30,136,229,.25) 0%,rgba(21,101,192,.15) 100%);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:18px}}
-.f .t{{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}}
-.f .d{{font-size:14px;color:#93A4BC;line-height:1.6}}
-@media(max-width:900px){{.feats{{grid-template-columns:repeat(2,1fr)}}}}
-@media(max-width:600px){{.feats{{grid-template-columns:1fr}}}}
-
-/* How it works */
-.steps{{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}}
-.step{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:32px 24px;text-align:center;position:relative}}
-.step .num{{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#42A5F5,#1565C0);color:#fff;font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;box-shadow:0 8px 20px rgba(30,136,229,.4)}}
-.step .t{{font-size:17px;font-weight:700;color:#fff;margin-bottom:8px}}
-.step .d{{font-size:14px;color:#93A4BC;line-height:1.6}}
-@media(max-width:720px){{.steps{{grid-template-columns:1fr}}}}
-
-/* Who's it for */
-.who{{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}}
-.who .w{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:24px 18px;text-align:center}}
-.who .w .ic{{font-size:32px;margin-bottom:10px}}
-.who .w .t{{font-size:14px;font-weight:700;color:#fff}}
-.who .w .d{{font-size:12px;color:#93A4BC;margin-top:4px;line-height:1.5}}
-@media(max-width:720px){{.who{{grid-template-columns:repeat(2,1fr)}}}}
-
-/* FAQ */
-.faq{{max-width:720px;margin:0 auto}}
-.q{{background:#121E30;border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:20px 24px;margin-bottom:12px}}
-.q .t{{font-size:15px;font-weight:700;color:#fff;margin-bottom:6px}}
-.q .a{{font-size:14px;color:#93A4BC;line-height:1.6}}
-
-/* What's new card */
-.new{{background:linear-gradient(135deg,#1E88E5 0%,#1565C0 100%);border-radius:22px;padding:40px 32px;color:#fff;text-align:center;box-shadow:0 20px 50px rgba(30,136,229,.3);margin-bottom:80px}}
-.new .tag{{display:inline-block;background:rgba(255,255,255,.2);font-size:11px;font-weight:700;padding:6px 14px;border-radius:100px;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}}
-.new h3{{font-size:24px;font-weight:800;margin-bottom:10px;letter-spacing:-.3px}}
-.new p{{font-size:15px;opacity:.9;max-width:520px;margin:0 auto 22px;line-height:1.6}}
-.new a{{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#1565C0;font-size:14px;font-weight:700;padding:12px 26px;border-radius:100px;text-decoration:none;transition:transform .15s}}
-.new a:hover{{transform:translateY(-1px)}}
-
-/* Footer */
-.foot{{border-top:1px solid rgba(255,255,255,.08);padding:40px 0;text-align:center}}
-.foot .brand-sm{{font-size:14px;font-weight:700;color:#fff;margin-bottom:6px}}
-.foot .copy{{font-size:12px;color:#64748B}}
-.foot .links{{margin-top:14px;display:flex;gap:24px;justify-content:center;font-size:12px}}
-.foot .links a{{color:#93A4BC;text-decoration:none}}
-.foot .links a:hover{{color:#42A5F5}}
-</style>
-</head>
-<body>
-
-<!-- Nav -->
-<div class="wrap">
-  <nav class="nav">
-    <a href="/" class="brand"><img class="mark" src="/logo.png" alt="CRIXONE logo"/>CRIXONE</a>
-    <div class="links">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#who">Who it's for</a>
-      <a href="#faq">FAQ</a>
-    </div>
-    <div class="auth">{nav_cta}</div>
-  </nav>
-</div>
-
-<!-- Hero -->
-<div class="wrap">
-  <section class="hero">
-    <img src="/logo.png" alt="CRIXONE" class="hero-logo"/>
-    <div class="badge"><span class="dot"></span>Version {v} &middot; Now Live</div>
-    <h1>Your cricket match.<br/><span class="hl">Tracked ball-by-ball.</span></h1>
-    <p class="sub">Score live matches, run full tournaments, and keep every stat of every player &mdash; all in one beautifully simple app. Built for gully cricket, club leagues and serious tournaments.</p>
-    <div class="ctas">{hero_ctas}</div>
-    <div class="meta">Free &middot; <b>{where}</b> &middot; {short_note}</div>
-  </section>
-</div>
-
-<!-- Stats -->
-<div class="wrap">
-  <div class="stats">
-    <div class="stat"><div class="n">&#127951;</div><div class="l">Live Scoring</div></div>
-    <div class="stat"><div class="n">&#127942;</div><div class="l">Tournaments</div></div>
-    <div class="stat"><div class="n">&#128200;</div><div class="l">Player Stats</div></div>
-    <div class="stat"><div class="n">&#129351;</div><div class="l">Leaderboards</div></div>
-  </div>
-</div>
-
-<!-- Features -->
-<div class="wrap">
-  <section class="sec" id="features">
-    <div class="sec-head">
-      <span class="eyebrow">Features</span>
-      <h2>Everything you need for cricket</h2>
-      <p>From the first ball to the trophy lift &mdash; CRIXONE handles scoring, stats, standings and everything in between.</p>
-    </div>
-    <div class="feats">
-      <div class="f">
-        <div class="ic">&#127951;</div>
-        <div class="t">Ball-by-Ball Scoring</div>
-        <div class="d">Tap to score every delivery. Wides, no-balls, byes, leg-byes, wickets &mdash; all dismissal types supported with full cricket rules.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#127942;</div>
-        <div class="t">Tournaments</div>
-        <div class="d">Run league stages, knockouts or hybrid formats. Auto-progression, group standings, points table and NRR calculated automatically.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#128101;</div>
-        <div class="t">Teams &amp; Squads</div>
-        <div class="d">Create teams, manage squads, invite players. Career stats follow each player across every match they play.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#128202;</div>
-        <div class="t">Full Scorecards</div>
-        <div class="d">Batting card, bowling figures, fall of wickets, partnerships and per-over runs graph &mdash; the whole match, saved.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#127942;</div>
-        <div class="t">Leaderboards</div>
-        <div class="d">Orange Cap (runs), Purple Cap (wickets), strike rate, economy, best bowling, best batting &mdash; tournament-wide rankings live.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#128279;</div>
-        <div class="t">Share Anywhere</div>
-        <div class="d">Share a live match or scorecard link to WhatsApp or Telegram &mdash; friends follow ball-by-ball in their browser, no install needed.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#128225;</div>
-        <div class="t">Live Updates</div>
-        <div class="d">Real-time score sync via WebSocket. Everyone watching sees the same ball at the same time &mdash; no refresh needed.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#127919;</div>
-        <div class="t">Shot Zones</div>
-        <div class="d">Tag where every run is scored to map a batter&rsquo;s scoring areas &mdash; richer analysis than plain numbers.</div>
-      </div>
-      <div class="f">
-        <div class="ic">&#128274;</div>
-        <div class="t">Secure &amp; Private</div>
-        <div class="d">Encrypted connections (HTTPS), secure login with OTP, your data stays yours. No ads, no tracking.</div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- How it works -->
-<div class="wrap">
-  <section class="sec" id="how">
-    <div class="sec-head">
-      <span class="eyebrow">How it works</span>
-      <h2>Start scoring in 3 steps</h2>
-      <p>From install to live scoring in under 2 minutes.</p>
-    </div>
-    <div class="steps">
-      <div class="step">
-        <div class="num">1</div>
-        <div class="t">Get it &amp; Sign up</div>
-        <div class="d">{step1}</div>
-      </div>
-      <div class="step">
-        <div class="num">2</div>
-        <div class="t">Create your match</div>
-        <div class="d">Pick teams, set overs, choose format (T20, ODI, custom). Add players from your saved squads or create new ones.</div>
-      </div>
-      <div class="step">
-        <div class="num">3</div>
-        <div class="t">Score live</div>
-        <div class="d">Tap each delivery. Friends watch the match live on their phones. Scorecard &amp; stats update instantly.</div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- Who it's for -->
-<div class="wrap">
-  <section class="sec" id="who">
-    <div class="sec-head">
-      <span class="eyebrow">Built for</span>
-      <h2>Made for every cricketer</h2>
-      <p>Whether it&rsquo;s a weekend gully match or a 30-team inter-society tournament &mdash; CRIXONE scales with you.</p>
-    </div>
-    <div class="who">
-      <div class="w"><div class="ic">&#127968;</div><div class="t">Gully Cricket</div><div class="d">Score your weekend friends&rsquo; match</div></div>
-      <div class="w"><div class="ic">&#127942;</div><div class="t">Club Leagues</div><div class="d">Full season, points table, NRR</div></div>
-      <div class="w"><div class="ic">&#127979;</div><div class="t">Schools &amp; Colleges</div><div class="d">Inter-house &amp; campus tournaments</div></div>
-      <div class="w"><div class="ic">&#127959;</div><div class="t">Corporate Leagues</div><div class="d">Office and society matches</div></div>
-    </div>
-  </section>
-</div>
-
-<!-- FAQ -->
-<div class="wrap">
-  <section class="sec" id="faq">
-    <div class="sec-head">
-      <span class="eyebrow">FAQ</span>
-      <h2>Common questions</h2>
-    </div>
-    <div class="faq">
-      <div class="q">
-        <div class="t">Is CRIXONE free?</div>
-        <div class="a">Yes &mdash; completely free. No ads, no subscriptions, no hidden costs.</div>
-      </div>
-      <div class="q">
-        <div class="t">Is it available on iOS?</div>
-        <div class="a">Currently Android only. iOS version is on the roadmap &mdash; stay tuned.</div>
-      </div>
-      <div class="q">
-        <div class="t">Can friends watch my match live?</div>
-        <div class="a">Yes. Share a match link and anyone can follow the score ball-by-ball in real time &mdash; in the app or right in their browser, no install or scoring access needed.</div>
-      </div>
-      <div class="q">
-        <div class="t">Can I run a full tournament?</div>
-        <div class="a">Absolutely. Create tournaments with league stages, groups, knockouts, automatic standings, NRR, Orange Cap and Purple Cap rankings.</div>
-      </div>
-      <div class="q">
-        <div class="t">Is my data safe?</div>
-        <div class="a">Yes. All connections use HTTPS encryption. Your account is protected by OTP verification, and we never sell your data.</div>
-      </div>
-      <div class="q">
-        <div class="t">{faq_q}</div>
-        <div class="a">{faq_a}</div>
-      </div>
-    </div>
-  </section>
-</div>
-
-<!-- What's new CTA -->
-<div class="wrap">
-  <div class="new">
-    <div class="tag">What&rsquo;s new</div>
-    <h3>Version {v} is here</h3>
-    <p>{notes}</p>
-    <a href="{store_url}">{get_label}</a>
-  </div>
-</div>
-
-<!-- Footer -->
-<div class="wrap">
-  <footer class="foot">
-    <div class="brand-sm">CRIXONE</div>
-    <div class="copy">&copy; 2026 CRIXONE &middot; Score &middot; Track &middot; Win</div>
-    <div class="links">
-      <a href="#features">Features</a>
-      <a href="#how">How it works</a>
-      <a href="#faq">FAQ</a>
-      <a href="/privacy">Privacy</a>
-      <a href="/terms">Terms</a>
-      <a href="{store_url}">{get_label}</a>
-    </div>
-  </footer>
-</div>
-
-</body>
-</html>""")
 
 @app.get("/google{token}.html", include_in_schema=False)
 def google_site_verification(token: str):

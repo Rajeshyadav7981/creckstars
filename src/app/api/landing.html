@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
+<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats and leaderboards. {{DESC_TAIL}}"/>
+<link rel="canonical" href="{{BASE}}/"/>
+<meta name="theme-color" content="#F4F9FF"/>
+<link rel="icon" type="image/png" href="/favicon.png"/>
+<link rel="apple-touch-icon" href="/logo.png"/>
+<meta property="og:url" content="{{BASE}}/"/>
+<meta property="og:image" content="{{BASE}}/logo.png"/>
+<meta property="og:title" content="CRIXONE &mdash; Live Cricket Scoring"/>
+<meta property="og:description" content="Score live matches, run tournaments, track every run &amp; wicket."/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="CRIXONE"/>
+<meta name="twitter:card" content="summary"/>
+<script type="application/ld+json">{{LD}}</script>
+<style>
+:root{
+  --blue:#1E88E5;--blue-d:#1565C0;--blue-dd:#0B3D91;--sky:#42A5F5;
+  --ink:#0B1B33;--body:#3D4F68;--muted:#6B7C95;
+  --bg:#F4F9FF;--card:rgba(255,255,255,.72);
+  --line:rgba(30,136,229,.16);--tint:rgba(30,136,229,.07);--tint2:rgba(30,136,229,.12);
+  --shadow:0 18px 50px rgba(21,101,192,.12);--shadow-sm:0 6px 20px rgba(21,101,192,.08);
+  --r:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--body);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:
+  radial-gradient(900px 520px at 88% -8%,rgba(66,165,245,.30),transparent 62%),
+  radial-gradient(720px 480px at -6% 22%,rgba(30,136,229,.16),transparent 60%),
+  radial-gradient(800px 520px at 60% 108%,rgba(66,165,245,.18),transparent 60%),
+  linear-gradient(180deg,#FFFFFF 0%,#F4F9FF 45%,#EEF6FF 100%)}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+h1,h2,h3{color:var(--ink);letter-spacing:-.02em;line-height:1.12}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* Nav */
+header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink);letter-spacing:.02em}
+.brand img{width:36px;height:36px;border-radius:10px;box-shadow:var(--shadow-sm)}
+.nav .links{display:flex;gap:30px;font-size:14.5px;font-weight:600;color:var(--body)}
+.nav .links a:hover{color:var(--blue)}
+.auth{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;border-radius:999px;transition:transform .15s,box-shadow .15s,background .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px)}
+.btn-p{background:linear-gradient(135deg,var(--sky),var(--blue) 55%,var(--blue-d));color:#fff;box-shadow:0 10px 26px rgba(30,136,229,.35)}
+.btn-p:hover{box-shadow:0 14px 32px rgba(30,136,229,.45)}
+.btn-g{background:rgba(255,255,255,.7);color:var(--blue-d);border:1px solid var(--line)}
+.btn-g:hover{background:#fff;border-color:rgba(30,136,229,.4)}
+.btn-sm{font-size:14px;padding:9px 18px}
+.btn-lg{font-size:16px;padding:15px 28px}
+.btn-t{font-size:14px;font-weight:700;color:var(--blue-d);padding:9px 12px}
+.btn-t:hover{color:var(--blue)}
+
+/* Hero */
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:72px 0 56px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--tint);border:1px solid var(--line);color:var(--blue-d);font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;margin-bottom:22px}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 4px rgba(34,197,94,.18)}
+.hero h1{font-size:clamp(38px,5.4vw,62px);font-weight:800}
+.hero h1 span{background:linear-gradient(120deg,var(--blue-d),var(--sky));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:18px;margin:20px 0 30px;max-width:540px}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.ticks{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:26px;font-size:14px;font-weight:600;color:var(--body)}
+.ticks span{display:inline-flex;align-items:center;gap:7px}
+.ticks svg{width:18px;height:18px;color:var(--blue)}
+
+/* Phone mock */
+.stage{position:relative;display:flex;justify-content:center;padding:44px 0 10px}
+.stage::before{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(66,165,245,.38),transparent 68%);top:8%;left:50%;transform:translateX(-50%)}
+.phone{position:relative;width:300px;border-radius:38px;padding:10px;background:linear-gradient(160deg,#fff,#DCEBFB);box-shadow:0 30px 70px rgba(11,61,145,.28),inset 0 0 0 1px rgba(255,255,255,.9)}
+.screen{border-radius:30px;overflow:hidden;background:linear-gradient(170deg,#1976D2 0%,#1565C0 38%,#0B3D91 100%);color:#fff;padding:18px 16px 20px}
+.s-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:700;opacity:.9}
+.live{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);padding:4px 10px;border-radius:999px;letter-spacing:.08em}
+.live i{width:7px;height:7px;border-radius:50%;background:#FF5A5F;animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.s-team{margin-top:18px;font-size:13px;font-weight:700;opacity:.9}
+.s-score{font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:2px}
+.s-score small{font-size:22px;font-weight:700;opacity:.8}
+.s-meta{font-size:12px;opacity:.82;margin-top:4px}
+.s-need{margin-top:12px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;font-size:12px;font-weight:600}
+.s-lbl{font-size:10px;font-weight:800;letter-spacing:.12em;opacity:.7;margin:16px 0 8px}
+.balls{display:flex;gap:7px}
+.balls b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.16)}
+.balls .b4{background:#fff;color:var(--blue-d)}
+.balls .b6{background:#FFD54F;color:#5B3A00}
+.balls .bw{background:#FF5A5F}
+.rows{background:rgba(255,255,255,.12);border-radius:14px;padding:4px 12px}
+.row{display:flex;justify-content:space-between;font-size:12.5px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.row:last-child{border-bottom:0}
+.row b{font-weight:700}
+.row span{opacity:.85}
+.float{position:absolute;background:rgba(255,255,255,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.9);box-shadow:var(--shadow);border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:var(--ink)}
+.float{width:max-content;white-space:nowrap}
+.float small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.float .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--tint2);color:var(--blue-d);flex:none}
+.f1{top:0;left:calc(50% + 40px);animation:bob 6s ease-in-out infinite}
+.f2{bottom:12%;left:calc(50% + 122px);animation:bob 7s ease-in-out infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+
+/* Built-for strip */
+.strip{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:8px 0 20px}
+.strip span{background:rgba(255,255,255,.7);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-size:13.5px;font-weight:700;color:var(--blue-d)}
+
+/* Sections */
+.sec{padding:76px 0;scroll-margin-top:60px}
+.head{text-align:center;max-width:680px;margin:0 auto 44px}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--blue);margin-bottom:12px}
+.head h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+.head p{margin-top:14px;font-size:17px}
+.card{background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow-sm);transition:transform .2s,box-shadow .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(30,136,229,.34)}
+.ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(66,165,245,.22),rgba(30,136,229,.10));color:var(--blue-d);border:1px solid var(--line)}
+
+/* Bento */
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
+.bento .card{padding:26px}
+.bento h3{font-size:19px;font-weight:800;margin:16px 0 8px}
+.bento p{font-size:14.5px}
+.c3{grid-column:span 3}.c2{grid-column:span 2}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:20px}
+.keys b{display:grid;place-items:center;height:42px;border-radius:12px;font-size:14px;font-weight:800;background:#fff;border:1px solid var(--line);color:var(--blue-d)}
+.keys .k4{background:var(--tint2)}.keys .k6{background:linear-gradient(135deg,var(--sky),var(--blue));color:#fff;border-color:transparent}.keys .kw{background:rgba(255,90,95,.12);color:#D93036;border-color:rgba(255,90,95,.3)}
+.tbl{margin-top:20px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;font-size:13px}
+.tbl div{display:grid;grid-template-columns:1.6fr repeat(4,.5fr);padding:9px 14px;border-bottom:1px solid var(--line)}
+.tbl div:last-child{border-bottom:0}
+.tbl .th{background:var(--tint);font-weight:800;color:var(--blue-d);font-size:11.5px;letter-spacing:.06em}
+.tbl b{color:var(--ink)}
+.tbl span{text-align:center}
+
+/* Roles */
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.roles .card{padding:28px}
+.roles h3{font-size:20px;font-weight:800;margin:16px 0 6px}
+.roles ul{list-style:none;margin-top:14px;display:grid;gap:10px;font-size:14.5px}
+.roles li{display:flex;gap:10px;align-items:flex-start}
+.roles li svg{width:18px;height:18px;color:var(--blue);flex:none;margin-top:3px}
+
+/* Steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:s}
+.steps .card{padding:28px;position:relative}
+.steps .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--sky),var(--blue-d));box-shadow:0 8px 20px rgba(30,136,229,.35)}
+.steps h3{font-size:19px;font-weight:800;margin:16px 0 8px}
+.steps p{font-size:14.5px}
+
+/* About */
+.about{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:stretch}
+.about .txt{padding:36px}
+.about .txt h2{font-size:clamp(26px,3.2vw,36px);font-weight:800;margin-bottom:16px}
+.about .txt p{margin-bottom:14px;font-size:16px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.facts .card{padding:24px;display:flex;flex-direction:column;justify-content:center}
+.facts b{font-size:30px;font-weight:800;color:var(--blue-d);letter-spacing:-.02em;line-height:1.1}
+.facts span{font-size:13.5px;font-weight:600;margin-top:6px}
+
+/* FAQ */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+.faq details{padding:0}
+.faq summary{list-style:none;cursor:pointer;padding:20px 24px;font-weight:800;color:var(--ink);font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-size:22px;font-weight:600;color:var(--blue);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 24px 20px;font-size:15px}
+
+/* CTA band */
+.band{border-radius:28px;padding:56px 32px;text-align:center;color:#fff;background:linear-gradient(135deg,#42A5F5 0%,#1E88E5 45%,#1565C0 100%);box-shadow:0 30px 70px rgba(21,101,192,.32);position:relative;overflow:hidden}
+.band::before,.band::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.14)}
+.band::before{width:320px;height:320px;top:-140px;right:-80px}
+.band::after{width:240px;height:240px;bottom:-120px;left:-60px}
+.band h2{color:#fff;font-size:clamp(28px,3.8vw,42px);font-weight:800;position:relative}
+.band p{margin:14px auto 28px;max-width:520px;font-size:17px;opacity:.95;position:relative}
+.band .ctas{justify-content:center;position:relative}
+.band .btn-w{background:#fff;color:var(--blue-d);box-shadow:0 10px 26px rgba(11,61,145,.25)}
+.band .btn-o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.5)}
+
+/* Footer */
+footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(255,255,255,.6)}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px;padding:48px 0 28px}
+.foot p{font-size:14px;margin-top:12px;max-width:300px}
+.foot h4{font-size:12.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);margin-bottom:14px}
+.foot a.l{display:block;font-size:14.5px;font-weight:600;color:var(--body);margin-bottom:10px}
+.foot a.l:hover{color:var(--blue)}
+.copy{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+
+@media(max-width:960px){
+  .hero{grid-template-columns:1fr;text-align:center;padding-top:48px}
+  .hero p.sub{margin-left:auto;margin-right:auto}
+  .ctas,.ticks{justify-content:center}
+  .nav .links{display:none}
+  .c3,.c2{grid-column:span 6}
+  .roles,.steps,.about{grid-template-columns:1fr}
+  .foot{grid-template-columns:1fr 1fr}
+}
+@media(max-width:1100px){.float{display:none}}
+@media(max-width:520px){
+  .wrap{padding:0 18px}
+  .sec{padding:56px 0}
+  .btn-t{display:none}
+  .float{display:none}
+  .facts{grid-template-columns:1fr 1fr}
+  .foot{grid-template-columns:1fr}
+  .phone{width:280px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="/" class="brand"><img src="/logo.png" alt="CRIXONE logo" width="36" height="36"/>CRIXONE</a>
+    <nav class="links" aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#who">Who it&rsquo;s for</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="auth">{{NAV_AUTH}}</div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <div class="pill"><span class="dot"></span>{{PLATFORM_NOTE}}</div>
+      <h1>Your cricket match.<br/><span>Scored ball by ball.</span></h1>
+      <p class="sub">CRIXONE turns any phone into a scoreboard. Score live matches, run complete tournaments and keep every run and wicket of every player &mdash; from a village ground to a club league.</p>
+      <div class="ctas">{{HERO_CTAS}}</div>
+      <div class="ticks">
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Free to start</span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Sign up with your mobile number</span>
+        <span><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Viewers need no account</span>
+      </div>
+    </div>
+    <div class="stage" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="s-top"><span>Sankranti Cup &middot; Final</span><span class="live"><i></i>LIVE</span></div>
+          <div class="s-team">Kothapalli Kings</div>
+          <div class="s-score">142<small>/4</small></div>
+          <div class="s-meta">16.3 / 20 overs &middot; CRR 8.61</div>
+          <div class="s-need">Need 27 runs from 21 balls</div>
+          <div class="s-lbl">THIS OVER</div>
+          <div class="balls"><b>1</b><b class="b4">4</b><b>0</b><b class="b6">6</b><b class="bw">W</b><b>2</b></div>
+          <div class="s-lbl">AT THE CREASE</div>
+          <div class="rows">
+            <div class="row"><b>Srikanth Yadav *</b><span>58 (39)</span></div>
+            <div class="row"><b>Rakesh Rao</b><span>21 (14)</span></div>
+            <div class="row"><b>Tirupathi Chary</b><span>3.3 &ndash; 0 &ndash; 26 &ndash; 2</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="float f1"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg></div><div>Match link shared<small>Friends follow in their browser</small></div></div>
+      <div class="float f2"><div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></div><div>Points table updated<small>Net run rate calculated for you</small></div></div>
+    </div>
+  </section>
+
+  <div class="strip">
+    <span>Village tournaments</span><span>Gully cricket</span><span>Club leagues</span><span>Schools &amp; colleges</span><span>Corporate &amp; society matches</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="features">
+    <div class="head">
+      <span class="eyebrow">Features</span>
+      <h2>Everything from the first ball to the trophy</h2>
+      <p>Scoring, scorecards, standings and player records in one place, so the organiser can watch the match instead of filling a notebook.</p>
+    </div>
+    <div class="bento">
+      <div class="card c3">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 4.5c2 2.5 2 12.5 0 15"/><path d="M15.5 4.5c-2 2.5-2 12.5 0 15"/></svg></div>
+        <h3>Ball-by-ball scoring</h3>
+        <p>One tap per delivery. Wides, no-balls, byes, leg-byes, free hits and every type of dismissal follow the real rules of cricket, and you can undo a mistake.</p>
+        <div class="keys" aria-hidden="true"><b>0</b><b>1</b><b>2</b><b>3</b><b class="k4">4</b><b class="k6">6</b><b>WD</b><b>NB</b><b>BYE</b><b class="kw">OUT</b></div>
+      </div>
+      <div class="card c3">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg></div>
+        <h3>Complete tournaments</h3>
+        <p>League stage, groups, semi-finals and final. Fixtures are generated for you, and the points table and net run rate update after every match.</p>
+        <div class="tbl" aria-hidden="true">
+          <div class="th"><span style="text-align:left">TEAM</span><span>P</span><span>W</span><span>PTS</span><span>NRR</span></div>
+          <div><b>Kothapalli Kings</b><span>5</span><span>4</span><span>8</span><span>+1.24</span></div>
+          <div><b>Rampur Royals</b><span>5</span><span>3</span><span>6</span><span>+0.41</span></div>
+          <div><b>Wadgaon Warriors</b><span>5</span><span>2</span><span>4</span><span>&minus;0.36</span></div>
+        </div>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M2 12a10 10 0 0 1 20 0"/><circle cx="12" cy="12" r="2"/><path d="M12 14v7"/></svg></div>
+        <h3>Live for everyone</h3>
+        <p>Share one link on WhatsApp. Family and friends see each ball in their browser within moments, with no app and no login.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2"/></svg></div>
+        <h3>Full scorecards</h3>
+        <p>Batting card, bowling figures, fall of wickets, partnerships and an over-by-over run graph, saved for every match.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>
+        <h3>Player careers</h3>
+        <p>Runs, wickets, strike rate and economy follow each player across every match and tournament they play.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l2.600 5.600 6 .700-4.400 4.200 1.100 6-5.300-3-5.300 3 1.100-6L3.400 9.300l6-.700z"/></svg></div>
+        <h3>Leaderboards</h3>
+        <p>Most runs, most wickets, best strike rate and best economy across a tournament, always up to date.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5"/><path d="M12 16v5"/></svg></div>
+        <h3>Shot zones</h3>
+        <p>Mark where each run was scored and see a batter&rsquo;s favourite areas of the ground.</p>
+      </div>
+      <div class="card c2">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.500-3.200 7.800-8 9-4.800-1.200-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>Secure accounts</h3>
+        <p>Encrypted connections and mobile OTP verification. Only the scorer you choose can change a match.</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="who" style="padding-top:20px">
+    <div class="head">
+      <span class="eyebrow">Who it&rsquo;s for</span>
+      <h2>One app for everyone at the ground</h2>
+      <p>Whether you run the tournament, hold the scorebook or just want to know the score.</p>
+    </div>
+    <div class="roles">
+      <div class="card">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4"/><path d="M16 2v4"/><path d="M4 10h16"/></svg></div>
+        <h3>Organisers</h3>
+        <p>Run the whole tournament from your phone.</p>
+        <ul>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Add teams and squads once, reuse them every season</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Fixtures, standings and knockouts handled automatically</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Share the tournament page with the whole village</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 20l4-1L19 8l-3-3L5 16z"/><path d="M14 7l3 3"/></svg></div>
+        <h3>Scorers</h3>
+        <p>Faster and cleaner than a paper scorebook.</p>
+        <ul>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Big, clear buttons made for fast scoring</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Strike rotation, overs and extras tracked for you</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Undo the last ball if you tap the wrong one</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Players &amp; fans</h3>
+        <p>Follow the match from anywhere.</p>
+        <ul>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Live score and commentary without installing anything</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Your own profile with career batting and bowling records</li>
+          <li><svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>Share scorecards with friends after the match</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="how" style="padding-top:20px">
+    <div class="head">
+      <span class="eyebrow">How it works</span>
+      <h2>Start scoring in three steps</h2>
+      <p>From sign-up to the first ball in a couple of minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="card"><div class="n">1</div><h3>Sign up</h3><p>{{STEP1}}</p></div>
+      <div class="card"><div class="n">2</div><h3>Create your match</h3><p>Pick two teams, set the overs and add players from your saved squads, or create a full tournament with fixtures.</p></div>
+      <div class="card"><div class="n">3</div><h3>Score and share</h3><p>Tap each delivery as it happens and send the match link. Everyone watching sees the score update live.</p></div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="about" style="padding-top:20px">
+    <div class="about">
+      <div class="card txt">
+        <span class="eyebrow">About CRIXONE</span>
+        <h2>Built for the cricket that never reaches TV</h2>
+        <p>Most cricket in India is played on village grounds, school fields and society lanes, and most of it is forgotten the moment the stumps are pulled. The scores live in a notebook, if they are written down at all.</p>
+        <p>CRIXONE gives local cricket the same scoreboard the professionals have. Every match gets a proper scorecard, every tournament gets a points table, and every player gets a record that grows with each game.</p>
+        <p>It is designed for ordinary phones and ordinary networks, and it works in any browser, so nobody is left out.</p>
+      </div>
+      <div class="facts">
+        <div class="card"><b>1 tap</b><span>to score each ball</span></div>
+        <div class="card"><b>1,000</b><span>live viewers on one match in our tests</span></div>
+        <div class="card"><b>5&ndash;50</b><span>over formats, or set your own</span></div>
+        <div class="card"><b>0</b><span>installs needed to watch a match</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <section class="sec" id="faq" style="padding-top:20px">
+    <div class="head">
+      <span class="eyebrow">FAQ</span>
+      <h2>Common questions</h2>
+    </div>
+    <div class="faq">
+      <details class="card" open><summary>Is CRIXONE free?</summary><p>Yes. It is free to sign up, score matches and follow live scores.</p></details>
+      <details class="card"><summary>{{START_Q}}</summary><p>{{START_A}}</p></details>
+      <details class="card"><summary>Which phones does it work on?</summary><p>{{DEVICES_A}}</p></details>
+      <details class="card"><summary>Can friends watch my match live?</summary><p>Yes. Share the match link and anyone can follow the score ball by ball in their browser. They do not need an account or scoring access.</p></details>
+      <details class="card"><summary>Can I run a full tournament?</summary><p>Yes. Create a tournament with a league stage, groups and knockouts. Fixtures, standings, net run rate and the run and wicket leaderboards are worked out for you.</p></details>
+      <details class="card"><summary>Is my data safe?</summary><p>All connections are encrypted, accounts are verified by OTP on your mobile number, and we do not sell your data. See our <a href="/privacy" style="color:var(--blue);font-weight:700">privacy policy</a>.</p></details>
+    </div>
+  </section>
+</div>
+
+<div class="wrap">
+  <div class="band">
+    <h2>Ready for the next match?</h2>
+    <p>Create your account, add your teams and score the first ball today.</p>
+    <div class="ctas">{{BAND_CTAS}}</div>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="/" class="brand"><img src="/logo.png" alt="" width="36" height="36"/>CRIXONE</a>
+        <p>Live cricket scoring and tournament management for local cricket. Score &middot; Track &middot; Win.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <a class="l" href="#features">Features</a>
+        <a class="l" href="#who">Who it&rsquo;s for</a>
+        <a class="l" href="#how">How it works</a>
+        <a class="l" href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Get started</h4>
+        {{FOOT_LINKS}}
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a class="l" href="#about">About</a>
+        <a class="l" href="/privacy">Privacy policy</a>
+        <a class="l" href="/terms">Terms of use</a>
+        <a class="l" href="mailto:support@crixone.in">support@crixone.in</a>
+      </div>
+    </div>
+    <div class="copy"><span>&copy; 2026 CRIXONE. All rights reserved.</span><span>Version {{VERSION}}</span></div>
+  </div>
+</footer>
+
+</body>
+</html>
