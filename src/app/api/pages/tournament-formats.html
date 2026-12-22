@@ -1,0 +1,67 @@
+<p class="lead">The format you choose decides how many matches you need, how many days it takes and how fair the result feels. This guide compares the common formats and helps you pick one for a village, club, school or society tournament.</p>
+
+<h2>The four common formats</h2>
+
+<h3>1. League (round robin)</h3>
+<p>Every team plays every other team once. Teams earn points for each result and the table decides the winner, or decides who goes through to a final.</p>
+<p><strong>Good for:</strong> small tournaments of four to eight teams where everyone should get several games. <strong>Watch out for:</strong> the number of matches grows quickly as teams are added.</p>
+
+<h3>2. Knockout</h3>
+<p>Lose once and you are out. Winners move to the next round until two teams meet in the final.</p>
+<p><strong>Good for:</strong> one-day or weekend events with many teams and limited ground time. <strong>Watch out for:</strong> half the teams play only one match, and a strong side can go out to one bad day.</p>
+
+<h3>3. Groups followed by knockouts</h3>
+<p>Teams are split into groups. Each group plays a small league, and the top teams from each group go into semi-finals and a final.</p>
+<p><strong>Good for:</strong> eight or more teams. It guarantees every team a few matches and still ends with a proper final. This is the format most large tournaments use.</p>
+
+<h3>4. League followed by knockouts</h3>
+<p>All teams play one league, then the top four play semi-finals and a final. It rewards consistency over the league and still gives the crowd a deciding match.</p>
+
+<h2>How many matches will you need?</h2>
+<p>For a single league with <em>n</em> teams, the number of matches is n &times; (n &minus; 1) &divide; 2. A knockout always needs one match fewer than the number of teams.</p>
+<table>
+<tr><th>Teams</th><th>League</th><th>Knockout</th><th>2 groups + semi-finals + final</th></tr>
+<tr><td>4</td><td>6</td><td>3</td><td>&mdash;</td></tr>
+<tr><td>6</td><td>15</td><td>5</td><td>9</td></tr>
+<tr><td>8</td><td>28</td><td>7</td><td>15</td></tr>
+<tr><td>10</td><td>45</td><td>9</td><td>23</td></tr>
+<tr><td>12</td><td>66</td><td>11</td><td>33</td></tr>
+</table>
+<p>The last column assumes two equal groups, with the top two from each group playing semi-finals and then a final. For eight teams that is two groups of four (6 matches each), two semi-finals and one final: 15 matches.</p>
+
+<h2>Points and the table</h2>
+<p>League and group stages are decided by a points table. A common system, and the default in CRIXONE, is:</p>
+<table>
+<tr><th>Result</th><th>Points</th></tr>
+<tr><td>Win</td><td>2</td></tr>
+<tr><td>Tie</td><td>1 each</td></tr>
+<tr><td>Loss</td><td>0</td></tr>
+</table>
+<p>Teams are ranked by points. When two teams have the same points, the usual tie-breaker is <a href="/guides/net-run-rate">net run rate</a>, which rewards teams that score quickly and restrict their opponents.</p>
+<p>Agree the rules for washed-out and abandoned matches before the tournament starts, and tell every captain. Most disputes in local tournaments come from rules that were decided after the problem appeared.</p>
+
+<h2>Byes in a knockout</h2>
+<p>A knockout works cleanly with 4, 8 or 16 teams. With any other number, some teams must skip the first round so that the next round has a clean number. Those teams receive a <strong>bye</strong>. With six teams, for example, two teams get a bye into the semi-finals and the other four play two first-round matches.</p>
+<p>Give byes by draw, or to the teams that finished highest last season. Announce how it was done.</p>
+
+<h2>Choosing a format</h2>
+<table>
+<tr><th>Your situation</th><th>Suggested format</th></tr>
+<tr><td>4 to 6 teams, several days available</td><td>League, then a final between the top two</td></tr>
+<tr><td>8 to 12 teams, one or two weekends</td><td>Two groups, then semi-finals and a final</td></tr>
+<tr><td>Many teams, one or two days</td><td>Knockout with short matches</td></tr>
+<tr><td>One ground and limited daylight</td><td>Shorter overs before fewer teams</td></tr>
+</table>
+
+<h2>Planning the schedule</h2>
+<ul>
+<li><strong>Time per match.</strong> Allow about four minutes per over plus a break between innings. A ten-over match needs around an hour and a half; a twenty-over match around three hours.</li>
+<li><strong>Matches per day.</strong> Divide your daylight by the time per match, and leave a gap for delays.</li>
+<li><strong>Rest.</strong> Avoid making one team play two matches in a row while another waits all day.</li>
+<li><strong>Reserve time.</strong> Keep a spare slot or day for rain, especially before the final.</li>
+<li><strong>Overs per bowler.</strong> A common rule is one fifth of the innings: two overs each in a ten-over match, four in a twenty-over match.</li>
+</ul>
+
+<h2>Running it on CRIXONE</h2>
+<p>CRIXONE supports league stages, groups, semi-finals and a final. You add the teams, choose the stages, and the fixtures are generated for you. As each match is scored, the points table and net run rate update on their own, and the teams that qualify move on to the next stage. Players and supporters can follow the fixtures, results and table from one shared link.</p>
+<div class="box"><strong>Related:</strong> <a href="/guides/how-to-score-a-cricket-match">how to score a cricket match</a> and <a href="/guides/net-run-rate">net run rate explained</a>.</div>

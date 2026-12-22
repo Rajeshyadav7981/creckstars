@@ -305,6 +305,9 @@ async def _unhandled_exception_handler(request, exc):
 
 app.include_router(main_router)
 
+from src.app.api.site_pages import router as site_pages_router, PAGES as SITE_PAGES, ADSENSE_TAG
+app.include_router(site_pages_router)
+
 # Serve uploaded files
 os.makedirs(UPLOADS_DIR, exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
@@ -359,12 +362,12 @@ def _legal_html(title: str, updated: str, body: str) -> str:
         f"<title>{title} — CRIXONE</title>"
         "<meta name='theme-color' content='#010006'/>"
         "<link rel='icon' type='image/png' href='/favicon.png'/>"
-        "<style>" + _LEGAL_CSS + "</style></head><body><div class='wrap'>"
+        "<style>" + _LEGAL_CSS + "</style>" + ADSENSE_TAG + "</head><body><div class='wrap'>"
         "<a href='/' class='top'><img src='/logo.png' class='mk' alt=''/><span>CRIXONE</span></a>"
         f"<h1>{title}</h1><p class='upd'>Last updated: {updated}</p>"
         f"<div class='doc'>{body}</div>"
         "<div class='foot'>&copy; 2026 CRIXONE &middot; <a href='/'>Home</a> &middot; "
-        "<a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; "
+        "<a href='/guides'>Guides</a> &middot; <a href='/contact'>Contact</a> &middot; <a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; "
         "<a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a></div>"
         "</div></body></html>"
     )
@@ -521,7 +524,7 @@ def sitemap_xml(request: Request):
     from fastapi.responses import Response
     from src.app.api.config import PUBLIC_BASE_URL
     base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
-    urls = [f"{base}/", f"{base}/privacy", f"{base}/terms"]
+    urls = [f"{base}/", *(f"{base}/{slug}" for slug in SITE_PAGES), f"{base}/privacy", f"{base}/terms"]
     body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
