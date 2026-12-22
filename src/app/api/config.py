@@ -105,6 +105,7 @@ APP_PACKAGE_NAME = _env("APP_PACKAGE_NAME", "com.crixone.app")
 APP_DOWNLOAD_URL = _env("APP_DOWNLOAD_URL")
 SHARE_BASE_URL = _env("SHARE_BASE_URL")
 WEB_APP_URL = _env("WEB_APP_URL").rstrip("/")
+GOOGLE_SITE_VERIFICATION = [t.strip() for t in _env("GOOGLE_SITE_VERIFICATION").split(",") if t.strip()]
 APP_SHA256_FINGERPRINT = _env("APP_SHA256_FINGERPRINT")
 
 

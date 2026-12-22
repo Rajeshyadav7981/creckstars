@@ -818,6 +818,16 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 </body>
 </html>""")
 
+@app.get("/google{token}.html", include_in_schema=False)
+def google_site_verification(token: str):
+    from fastapi import HTTPException
+    from fastapi.responses import PlainTextResponse
+    from src.app.api.config import GOOGLE_SITE_VERIFICATION
+    if token not in GOOGLE_SITE_VERIFICATION:
+        raise HTTPException(status_code=404, detail="Not Found")
+    return PlainTextResponse(f"google-site-verification: google{token}.html", media_type="text/html")
+
+
 @app.get("/robots.txt", include_in_schema=False)
 def robots_txt(request: Request):
     from fastapi.responses import PlainTextResponse
