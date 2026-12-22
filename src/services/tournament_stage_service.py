@@ -329,7 +329,7 @@ class TournamentStageService:
             select(MatchSchema).options(load_only(
                 MatchSchema.id, MatchSchema.status, MatchSchema.team_a_id,
                 MatchSchema.team_b_id, MatchSchema.winner_id, MatchSchema.result_type,
-                MatchSchema.tournament_id, MatchSchema.group_id,
+                MatchSchema.tournament_id, MatchSchema.group_id, MatchSchema.overs,
             )).where(MatchSchema.group_id == group_id)
         )
         all_group_matches = all_result.scalars().all()
@@ -400,10 +400,12 @@ class TournamentStageService:
             if rt in ('walkover', 'forfeit', 'awarded'):
                 continue
 
-            from src.services.cricket_rules import overs_to_balls
+            from src.services.cricket_rules import nrr_innings_balls
             for inn in innings_by_match.get(match.id, []):
                 bat, bowl = inn.batting_team_id, inn.bowling_team_id
-                inn_balls = overs_to_balls(inn.total_overs)
+                inn_balls = nrr_innings_balls(inn, match)
+                if not inn_balls:
+                    continue
                 if bat in standings:
                     standings[bat]["runs_scored"] += inn.total_runs or 0
                     standings[bat]["balls_faced"] += inn_balls
@@ -449,7 +451,7 @@ class TournamentStageService:
             select(MatchSchema).options(load_only(
                 MatchSchema.id, MatchSchema.status, MatchSchema.team_a_id,
                 MatchSchema.team_b_id, MatchSchema.winner_id, MatchSchema.result_type,
-                MatchSchema.tournament_id, MatchSchema.group_id,
+                MatchSchema.tournament_id, MatchSchema.group_id, MatchSchema.overs,
             )).where(MatchSchema.group_id.in_(group_ids))
         )
         matches_by_group = {}
@@ -481,7 +483,7 @@ class TournamentStageService:
             except Exception as e:
                 logger.warning(f"Failed to load tournament points config: {e}")
 
-        from src.services.cricket_rules import overs_to_balls, nrr_for_team
+        from src.services.cricket_rules import nrr_innings_balls, nrr_for_team
 
         result = []
         for group in groups:
@@ -540,7 +542,9 @@ class TournamentStageService:
                     continue
                 for inn in innings_by_match.get(match.id, []):
                     bat, bowl = inn.batting_team_id, inn.bowling_team_id
-                    inn_balls = overs_to_balls(inn.total_overs)
+                    inn_balls = nrr_innings_balls(inn, match)
+                    if not inn_balls:
+                        continue
                     if bat in standings:
                         standings[bat]["runs_scored"] += inn.total_runs or 0
                         standings[bat]["balls_faced"] += inn_balls

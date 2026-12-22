@@ -286,3 +286,64 @@ async def test_started_match_is_not_refunded_when_deleted(client):
         assert "refund" not in [r[0] for r in await _ledger(user_id)]
     finally:
         await _cleanup(user_id)
+
+
+async def test_all_out_side_is_charged_full_overs_in_net_run_rate(client):
+    user_id, headers = await _register(client)
+    try:
+        team_a, players_a = await _team_with_players(client, headers, "Short")
+        team_b, players_b = await _team_with_players(client, headers, "Chase")
+        tournament = await _ok(await client.post("/api/tournaments", headers=headers, json={
+            "name": "NRR Regression", "tournament_type": "league_knockout", "overs_per_match": 2,
+        }))
+        tid = tournament["id"]
+        for team_id in (team_a, team_b):
+            await _ok(await client.post(f"/api/tournaments/{tid}/teams", headers=headers, json={"team_id": team_id}))
+        stages = await _ok(await client.post(f"/api/tournaments/{tid}/stages", headers=headers,
+                                             json={"stages": [{"name": "group"}]}))
+        stage_id = stages["stages"][0]["id"]
+        await _ok(await client.post(f"/api/tournaments/{tid}/stages/{stage_id}/groups", headers=headers,
+                                    json={"groups": [{"name": "Group A", "team_ids": [team_a, team_b]}]}))
+        await _ok(await client.post(f"/api/tournaments/{tid}/stages/{stage_id}/generate-matches", headers=headers))
+        match_id = (await _sql("SELECT id FROM matches WHERE tournament_id = :t", {"t": tid}))[0][0]
+
+        await _ok(await client.post(f"/api/matches/{match_id}/toss", headers=headers,
+                                    json={"toss_winner_id": team_a, "toss_decision": "bat"}))
+        for team_id, players in ((team_a, players_a), (team_b, players_b)):
+            await _ok(await client.post(f"/api/matches/{match_id}/squads", headers=headers, json={
+                "team_id": team_id,
+                "players": [{"player_id": p, "batting_order": i + 1} for i, p in enumerate(players)],
+            }))
+
+        collapse = [
+            {"batsman_runs": 4, "is_boundary": True},
+            {"is_wicket": True, "wicket_type": "bowled", "dismissed_player_id": players_a[0], "new_batsman_id": players_a[2]},
+            {"is_wicket": True, "wicket_type": "bowled", "dismissed_player_id": players_a[2]},
+        ]
+        last = await _play_innings(client, headers, match_id, team_a, players_a[0], players_a[1], players_b[0], collapse)
+        assert last["innings_complete"] is True, last
+        detail = await _ok(await client.get(f"/api/matches/{match_id}", headers=headers))
+        if (detail.get("current_innings") or 1) == 1:
+            ended = await client.post(f"/api/matches/{match_id}/end-innings", headers=headers)
+            assert ended.status_code in (200, 400), ended.text
+
+        last = await _play_innings(client, headers, match_id, team_b, players_b[0], players_b[1], players_a[0],
+                                   [{"batsman_runs": 6, "is_six": True}])
+        assert last["innings_complete"] is True, last
+        await _ok(await client.post(f"/api/matches/{match_id}/end-match", headers=headers))
+
+        innings = await _sql(
+            "SELECT batting_team_id, total_runs, total_overs FROM innings WHERE match_id = :m ORDER BY innings_number",
+            {"m": match_id},
+        )
+        assert [tuple(r) for r in innings] == [(team_a, 4, 0.3), (team_b, 6, 0.1)]
+
+        # A: 4 runs charged over the full 2 overs = 2.0. B: 6 runs off the 1 ball it needed = 36.0.
+        expected = {team_a: -34.0, team_b: 34.0}
+        table = (await _ok(await client.get(f"/api/tournaments/{tid}/standings", headers=headers)))["standings"]
+        assert {row["team_id"]: row["nrr"] for row in table} == expected
+        stage = await _ok(await client.get(f"/api/tournaments/{tid}/stages/{stage_id}/standings", headers=headers))
+        groups = stage if isinstance(stage, list) else stage.get("groups") or stage.get("standings")
+        assert {row["team_id"]: row["nrr"] for row in groups[0]["standings"]} == expected
+    finally:
+        await _cleanup(user_id)

@@ -19,6 +19,16 @@ def overs_to_balls(total_overs) -> int:
     return whole * 6 + balls
 
 
+def nrr_innings_balls(innings, match) -> int:
+    """Balls an innings counts for in NRR: the full quota unless the side
+    chased the target down. Super-over innings do not count."""
+    if innings.innings_number > 2:
+        return 0
+    balls = overs_to_balls(innings.total_overs)
+    chased = innings.innings_number == 2 and match.winner_id == innings.batting_team_id
+    return balls if chased else max(balls, (match.overs or 0) * 6)
+
+
 def nrr_for_team(balls_faced: int, runs_scored: int,
                  balls_bowled: int, runs_conceded: int) -> float:
     """Net Run Rate using balls (not display-format overs).

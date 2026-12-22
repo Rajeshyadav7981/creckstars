@@ -231,12 +231,14 @@ class TournamentService:
 
             # Accumulate runs and BALLS from innings — partial overs (e.g. 4.3)
             # cannot be summed in display format; we convert to balls first.
-            from src.services.cricket_rules import overs_to_balls
+            from src.services.cricket_rules import nrr_innings_balls
             match_innings = innings_by_match.get(match.id, [])
             for inn in match_innings:
                 bat_team = inn.batting_team_id
                 bowl_team = inn.bowling_team_id
-                inn_balls = overs_to_balls(inn.total_overs)
+                inn_balls = nrr_innings_balls(inn, match)
+                if not inn_balls:
+                    continue
                 if bat_team in standings:
                     standings[bat_team]["runs_scored"] += inn.total_runs or 0
                     standings[bat_team]["balls_faced"] += inn_balls
