@@ -1,7 +1,7 @@
 import os
 import uuid
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import HTMLResponse
 from starlette.responses import Response
@@ -445,7 +445,7 @@ async def terms_of_service():
 
 
 @app.get("/", response_class=HTMLResponse)
-async def root():
+async def root(request: Request):
     """Landing page — shareable link to download the app."""
     from fastapi.responses import HTMLResponse
     from src.app.api.config import get_app_version_info, get_store_url
@@ -453,18 +453,56 @@ async def root():
     v = info["latest_version"]
     notes = info["release_notes"]
     short_note = notes.split('.')[0] if '.' in notes else notes
-    store_url = get_store_url()
+    from src.app.api.config import APP_DOWNLOAD_URL, PUBLIC_BASE_URL, WEB_APP_URL
+    import json as _json
+    base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
+    web = WEB_APP_URL
+    has_app = bool(APP_DOWNLOAD_URL)
+    store_url = get_store_url() if has_app else (f"{web}/register" if web else "#features")
+    play_svg = '''<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>'''
+    play_btn = f'<a href="{store_url}" class="btn-primary">{play_svg}Get it on Google Play</a>' if has_app else ""
+    if web:
+        nav_cta = f'<a href="{web}/login" class="login">Log in</a><a href="{web}/register" class="cta">Sign up</a>'
+        hero_ctas = (
+            f'<a href="{web}/register" class="btn-primary">Sign up free</a>'
+            f'<a href="{web}/login" class="btn-secondary">Log in</a>' + play_btn.replace("btn-primary", "btn-secondary")
+        )
+        get_label = "Get the App" if has_app else "Sign up free"
+        where = "Web &middot; Google Play" if has_app else "Works in any browser &middot; Android app coming soon"
+        step1 = "Open CRIXONE in your browser" + (" or install from Google Play" if has_app else "") + ", verify your phone with OTP, and you&rsquo;re in &mdash; free, no credit card."
+        faq_q = "How do I start?"
+        faq_a = "Tap &ldquo;Sign up free&rdquo;, enter your phone number and verify it with the OTP. It works in the browser on any phone or computer" + (", and on Android from Google Play." if has_app else ". The Android app is coming soon.")
+        desc_tail = "Free to use in your browser" + (" and on Google Play." if has_app else ".")
+    else:
+        nav_cta = f'<a href="{store_url}" class="cta">Get the App</a>'
+        hero_ctas = play_btn + '<a href="#features" class="btn-secondary">See features &rarr;</a>'
+        get_label = "Get the App"
+        where = "Google Play"
+        step1 = "Install from Google Play, verify your phone with OTP, and you&rsquo;re in &mdash; free forever, no credit card."
+        faq_q = "How do I get the app?"
+        faq_a = "Tap &ldquo;Get it on Google Play&rdquo; and install like any other app &mdash; then sign up with your phone number. Takes under a minute."
+        desc_tail = "Free on Google Play."
+    ld = _json.dumps({
+        "@context": "https://schema.org", "@type": "WebApplication", "name": "CRIXONE",
+        "url": base + "/", "applicationCategory": "SportsApplication", "operatingSystem": "Web, Android",
+        "description": "Live ball-by-ball cricket scoring, tournament management, team stats and leaderboards.",
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
+    })
     return HTMLResponse(f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>CRIXONE &mdash; Live Cricket Scoring &amp; Tournaments</title>
-<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats and leaderboards. Free on Google Play."/>
+<meta name="description" content="CRIXONE is the all-in-one cricket app for live ball-by-ball scoring, tournament management, team stats and leaderboards. {desc_tail}"/>
+<link rel="canonical" href="{base}/"/>
+<meta property="og:url" content="{base}/"/>
+<meta name="twitter:card" content="summary"/>
+<script type="application/ld+json">{ld}</script>
 <meta name="theme-color" content="#010006"/>
 <link rel="icon" type="image/png" href="/favicon.png"/>
 <link rel="apple-touch-icon" href="/logo.png"/>
-<meta property="og:image" content="/logo.png"/>
+<meta property="og:image" content="{base}/logo.png"/>
 <meta property="og:title" content="CRIXONE &mdash; Live Cricket Scoring"/>
 <meta property="og:description" content="Score live matches, run tournaments, track every run & wicket."/>
 <meta property="og:type" content="website"/>
@@ -485,6 +523,9 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
 .nav .links a:hover{{color:#42A5F5}}
 .nav .cta{{background:#1E88E5;color:#fff;padding:9px 18px;border-radius:100px;font-size:13px;font-weight:700;text-decoration:none;box-shadow:0 4px 14px rgba(30,136,229,.4);transition:transform .15s}}
 .nav .cta:hover{{transform:translateY(-1px)}}
+.nav .auth{{display:flex;align-items:center;gap:16px}}
+.nav .login{{color:#EAF0F8;font-size:13px;font-weight:600;text-decoration:none}}
+.nav .login:hover{{color:#42A5F5}}
 @media(max-width:720px){{.nav .links{{display:none}}}}
 
 /* Hero */
@@ -583,7 +624,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
       <a href="#who">Who it's for</a>
       <a href="#faq">FAQ</a>
     </div>
-    <a href="{store_url}" class="cta">Get the App</a>
+    <div class="auth">{nav_cta}</div>
   </nav>
 </div>
 
@@ -594,14 +635,8 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="badge"><span class="dot"></span>Version {v} &middot; Now Live</div>
     <h1>Your cricket match.<br/><span class="hl">Tracked ball-by-ball.</span></h1>
     <p class="sub">Score live matches, run full tournaments, and keep every stat of every player &mdash; all in one beautifully simple app. Built for gully cricket, club leagues and serious tournaments.</p>
-    <div class="ctas">
-      <a href="{store_url}" class="btn-primary">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>
-        Get it on Google Play
-      </a>
-      <a href="#features" class="btn-secondary">See features &rarr;</a>
-    </div>
-    <div class="meta">Free &middot; <b>Google Play</b> &middot; {short_note}</div>
+    <div class="ctas">{hero_ctas}</div>
+    <div class="meta">Free &middot; <b>{where}</b> &middot; {short_note}</div>
   </section>
 </div>
 
@@ -685,7 +720,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
       <div class="step">
         <div class="num">1</div>
         <div class="t">Get it &amp; Sign up</div>
-        <div class="d">Install from Google Play, verify your phone with OTP, and you&rsquo;re in &mdash; free forever, no credit card.</div>
+        <div class="d">{step1}</div>
       </div>
       <div class="step">
         <div class="num">2</div>
@@ -747,8 +782,8 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
         <div class="a">Yes. All connections use HTTPS encryption. Your account is protected by OTP verification, and we never sell your data.</div>
       </div>
       <div class="q">
-        <div class="t">How do I get the app?</div>
-        <div class="a">Tap &ldquo;Get it on Google Play&rdquo; and install like any other app &mdash; then sign up with your phone number. Takes under a minute.</div>
+        <div class="t">{faq_q}</div>
+        <div class="a">{faq_a}</div>
       </div>
     </div>
   </section>
@@ -760,10 +795,7 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
     <div class="tag">What&rsquo;s new</div>
     <h3>Version {v} is here</h3>
     <p>{notes}</p>
-    <a href="{store_url}">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#00C4B3" d="M3.9 2.05 14.3 12 3.9 21.95a1.2 1.2 0 0 1-.6-1.05V3.1c0-.45.24-.84.6-1.05z"/><path fill="#FFCE3D" d="M17.9 8.55 14.3 12l3.6 3.45 3-1.72c.86-.5.86-1.96 0-2.46l-3-1.72z"/><path fill="#EA4335" d="M3.9 2.05c.2-.12.45-.16.72 0L18 9.35 15.1 11 4.3 3.1a1.6 1.6 0 0 0-.4-1.05z"/><path fill="#3BCCFF" d="M4.3 20.9 15.1 13l2.9 1.65-13.38 7.3c-.27.16-.52.12-.72 0 .25-.28.4-.65.4-1.05z"/></svg>
-      Get it on Google Play
-    </a>
+    <a href="{store_url}">{get_label}</a>
   </div>
 </div>
 
@@ -776,13 +808,38 @@ body{{font-family:'SF Pro Display',-apple-system,BlinkMacSystemFont,'Segoe UI',R
       <a href="#features">Features</a>
       <a href="#how">How it works</a>
       <a href="#faq">FAQ</a>
-      <a href="{store_url}">Get the App</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="{store_url}">{get_label}</a>
     </div>
   </footer>
 </div>
 
 </body>
 </html>""")
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt(request: Request):
+    from fastapi.responses import PlainTextResponse
+    from src.app.api.config import PUBLIC_BASE_URL
+    base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
+    return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /uploads/\nSitemap: {base}/sitemap.xml\n")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap_xml(request: Request):
+    from fastapi.responses import Response
+    from src.app.api.config import PUBLIC_BASE_URL, WEB_APP_URL
+    base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
+    urls = [f"{base}/", f"{base}/privacy", f"{base}/terms"]
+    if WEB_APP_URL:
+        urls += [f"{WEB_APP_URL}/login", f"{WEB_APP_URL}/register"]
+    body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    return Response(
+        f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
+        media_type="application/xml",
+    )
+
 
 @app.get("/api")
 def api_root():
