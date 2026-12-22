@@ -1,0 +1,71 @@
+<p class="lead">Net run rate, usually written NRR, is the number that separates teams with the same points in a cricket table. It looks complicated, but it is only two averages and one subtraction.</p>
+
+<h2>The idea in one sentence</h2>
+<p>Net run rate is how fast a team scores, minus how fast its opponents score against it, across the whole tournament.</p>
+<p>A positive figure means the team has scored faster than its opponents overall. A negative figure means the opposite. A team that wins big and loses narrowly will have a high net run rate.</p>
+
+<h2>The formula</h2>
+<div class="box">
+<p><strong>NRR = (total runs scored &divide; total overs faced) &minus; (total runs conceded &divide; total overs bowled)</strong></p>
+</div>
+<p>The totals cover every completed match the team has played in the stage, not one match at a time. You do not average the net run rates of individual matches; you add up all the runs and all the overs first, then divide.</p>
+
+<h2>Overs are not decimals</h2>
+<p>This is the most common mistake. An innings of 17.3 overs means seventeen overs and three balls. Three balls is half an over, so for the calculation it is 17.5 overs, not 17.3.</p>
+<table>
+<tr><th>Balls in the over</th><th>Written as</th><th>Use in the calculation</th></tr>
+<tr><td>1</td><td>.1</td><td>.167</td></tr>
+<tr><td>2</td><td>.2</td><td>.333</td></tr>
+<tr><td>3</td><td>.3</td><td>.5</td></tr>
+<tr><td>4</td><td>.4</td><td>.667</td></tr>
+<tr><td>5</td><td>.5</td><td>.833</td></tr>
+</table>
+<p>The safest method is to count balls: multiply the complete overs by six, add the extra balls, and divide the total balls by six at the end.</p>
+
+<h2>A worked example</h2>
+<p>Rampur Royals have played two twenty-over matches.</p>
+<table>
+<tr><th>Match</th><th>Royals scored</th><th>Opponents scored</th></tr>
+<tr><td>1 (won)</td><td>160 in 20 overs</td><td>140 in 20 overs</td></tr>
+<tr><td>2 (won)</td><td>121 in 15.2 overs</td><td>120 in 20 overs</td></tr>
+</table>
+<p><strong>Runs scored:</strong> 160 + 121 = 281.<br/>
+<strong>Overs faced:</strong> 20 + 15.2 overs. In balls that is 120 + 92 = 212 balls, which is 35.33 overs.<br/>
+<strong>Scoring rate:</strong> 281 &divide; 35.33 = 7.953 runs per over.</p>
+<p><strong>Runs conceded:</strong> 140 + 120 = 260.<br/>
+<strong>Overs bowled:</strong> 20 + 20 = 40 overs.<br/>
+<strong>Conceding rate:</strong> 260 &divide; 40 = 6.500 runs per over.</p>
+<p><strong>Net run rate:</strong> 7.953 &minus; 6.500 = <strong>+1.453</strong>.</p>
+<p>Notice how the quick chase in the second match helped. Reaching the target in 15.2 overs instead of 20 lifted the scoring rate, which is why teams that are level on points often try to finish a chase early.</p>
+
+<h2>The all-out rule</h2>
+<p>Under the playing conditions used in international and most professional cricket, a team that is bowled out before its overs are finished is treated as having faced its <strong>full quota</strong> of overs. A side dismissed for 90 in 14 overs of a twenty-over match is counted as 90 runs in 20 overs. This stops a team from gaining a better rate by collapsing quickly.</p>
+<p>CRIXONE calculates net run rate from the overs each team actually batted, counted ball by ball. If your tournament wants the full-quota rule applied to all-out innings, state it in your rules and adjust for it when a close table depends on it.</p>
+
+<h2>Matches that are left out</h2>
+<ul>
+<li><strong>No result or abandoned matches</strong> do not count towards net run rate, because the innings were not completed.</li>
+<li><strong>Walkovers and forfeits</strong> give points but add nothing to net run rate, because no cricket was played.</li>
+</ul>
+
+<h2>How it decides a table</h2>
+<p>Teams are ranked first by points. Net run rate is used only when points are equal.</p>
+<table>
+<tr><th>Team</th><th>Played</th><th>Won</th><th>Points</th><th>NRR</th></tr>
+<tr><td>Kothapalli Kings</td><td>5</td><td>4</td><td>8</td><td>+1.240</td></tr>
+<tr><td>Rampur Royals</td><td>5</td><td>3</td><td>6</td><td>+0.410</td></tr>
+<tr><td>Wadgaon Warriors</td><td>5</td><td>3</td><td>6</td><td>&minus;0.360</td></tr>
+</table>
+<p>Royals and Warriors both have six points. Royals finish above Warriors because their net run rate is higher.</p>
+
+<h2>What a team can do about it</h2>
+<ul>
+<li><strong>Batting first:</strong> every extra run improves the scoring rate, so keep scoring to the last ball.</li>
+<li><strong>Bowling second:</strong> restricting the opposition matters as much as winning; a win by 40 runs is worth far more than a win by 4.</li>
+<li><strong>Chasing:</strong> finish early if it is safe. Winning with five overs to spare counts for much more than winning off the last ball.</li>
+<li><strong>Losing:</strong> a narrow defeat does much less damage than a heavy one, so bat out the overs.</li>
+</ul>
+
+<h2>Let the table calculate itself</h2>
+<p>Working this out by hand after every match is slow and easy to get wrong, especially with part overs. When matches are scored in CRIXONE, the points table recalculates net run rate ball-accurately after every result, so captains can see exactly where they stand.</p>
+<div class="box"><strong>Related:</strong> <a href="/guides/tournament-formats">cricket tournament formats explained</a> and <a href="/guides/how-to-score-a-cricket-match">how to score a cricket match</a>.</div>
