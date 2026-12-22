@@ -2,6 +2,7 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.api import config
 from src.app.api.config import RATE_LIMITS
 from src.app.api.rate_limiter import limiter
 from src.database.postgres.db import get_async_db
@@ -53,6 +54,8 @@ async def start_ad_session(
 ):
     """Open a one-time rewarded-ad session. The reward is granted server-side
     when the session is redeemed, never from a client-supplied amount."""
+    if not config.POINTS_ENABLED:
+        raise HTTPException(status_code=404, detail="Rewarded ads are not available")
     return await AdRewardService.start(session, user.id)
 
 

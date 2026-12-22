@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.api import config
 from src.app.api.config import APP_SCHEME, PAYMENTS_BRAND_NAME, RATE_LIMITS
 from src.app.api.rate_limiter import limiter
 from src.app.api.routers.models.wallet_model import CreateOrderRequest
@@ -56,6 +57,8 @@ async def create_order(
 ):
     """Start buying a pack or plan. The price and points are taken from the
     catalog on the server and frozen on the order."""
+    if not config.POINTS_ENABLED:
+        raise HTTPException(status_code=404, detail="Purchases are not available")
     if idempotency_key and len(idempotency_key) > _MAX_IDEMPOTENCY_KEY_LEN:
         raise HTTPException(status_code=400, detail="Idempotency-Key too long")
     order = await BillingService.create_order(session, user.id, req.kind, req.item_id, idempotency_key)

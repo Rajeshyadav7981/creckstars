@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.api import config
 from src.database.postgres.repositories.billing_repository import BillingRepository
 from src.services.ad_reward_service import AdRewardService
 from src.services.billing_service import BillingService, serialize_subscription
@@ -18,6 +19,7 @@ class WalletService:
         settings = await PointsSettingsService.get_all(session)
         sub = await BillingRepository.active_subscription(session, user_id, datetime.now(timezone.utc))
         return {
+            "enabled": config.POINTS_ENABLED,
             "balance": await PointsService.get_balance(session, user_id),
             "costs": PointsSettingsService.costs(settings),
             "signup_bonus": settings["signup_bonus"],
@@ -30,6 +32,7 @@ class WalletService:
         sub = await BillingRepository.active_subscription(session, user_id, datetime.now(timezone.utc))
         catalog = await BillingService.catalog(session)
         return {
+            "enabled": config.POINTS_ENABLED,
             "balance": await PointsService.get_balance(session, user_id),
             "costs": PointsSettingsService.costs(settings),
             "signup_bonus": settings["signup_bonus"],

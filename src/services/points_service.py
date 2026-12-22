@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from src.app.api import config
 from src.database.postgres.repositories.billing_repository import BillingRepository
 from src.database.postgres.repositories.points_repository import PointsRepository
 from src.services.points_settings_service import PointsSettingsService
@@ -87,6 +88,8 @@ class PointsService:
         """Charge the configured cost of `action` against the entity it pays for.
         One charge per entity (idempotent on the ref); an active plan that waives
         costs records a zero-value ledger row instead."""
+        if not config.POINTS_ENABLED:
+            return await PointsService.get_balance(session, user_id)
         cost_key, reason, ref_type = _ACTIONS[action]
         settings = await PointsSettingsService.get_all(session)
         cost = settings[cost_key]

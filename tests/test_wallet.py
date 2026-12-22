@@ -102,6 +102,35 @@ async def _ledger_is_consistent(user_id: int) -> bool:
     return rows[0][0] == rows[0][1]
 
 
+@pytest.fixture(autouse=True)
+def _points_on(monkeypatch):
+    from src.app.api import config
+    monkeypatch.setattr(config, "POINTS_ENABLED", True)
+
+
+async def test_points_disabled_makes_everything_free(client, monkeypatch):
+    from src.app.api import config
+    monkeypatch.setattr(config, "POINTS_ENABLED", False)
+    async with _new_user(client) as (user_id, headers):
+        summary = (await client.get("/api/points", headers=headers)).json()
+        assert summary["enabled"] is False
+        before = summary["balance"]
+        await _sql("UPDATE users SET points = 0 WHERE id = :u", {"u": user_id})
+        a, b = await _teams(client, headers)
+        r = await client.post("/api/matches", headers=headers, json={"team_a_id": a, "team_b_id": b, "overs": 6})
+        assert r.status_code == 200, r.text
+        r = await client.post("/api/tournaments", headers=headers, json={"name": "Free Cup"})
+        assert r.status_code == 200, r.text
+        rows = await _sql(
+            "SELECT count(*) FROM point_transactions WHERE user_id = :u AND delta < 0", {"u": user_id},
+        )
+        assert rows == [(0,)]
+        assert (await client.post("/api/points/ads/sessions", headers=headers)).status_code == 404
+        r = await client.post("/api/payments/orders", headers=headers, json={"kind": "pack", "item_id": 1})
+        assert r.status_code == 404
+        await _sql("UPDATE users SET points = :p WHERE id = :u", {"p": before, "u": user_id})
+
+
 async def test_overview_returns_everything_for_the_wallet_screen(client):
     async with _new_user(client) as (user_id, headers):
         r = await client.get("/api/points/overview", headers=headers)
