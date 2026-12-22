@@ -365,7 +365,7 @@ def _legal_html(title: str, updated: str, body: str) -> str:
         f"<div class='doc'>{body}</div>"
         "<div class='foot'>&copy; 2026 CRIXONE &middot; <a href='/'>Home</a> &middot; "
         "<a href='/privacy'>Privacy</a> &middot; <a href='/terms'>Terms</a> &middot; "
-        "<a href='mailto:support@crixone.in'>support@crixone.in</a></div>"
+        "<a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a></div>"
         "</div></body></html>"
     )
 
@@ -393,7 +393,7 @@ _PRIVACY_BODY = """
 <h2>Sharing</h2>
 <p>We do not sell your data and do not share it with third parties for advertising. We share data only with service providers who help us operate the app (such as the SMS provider above), as needed to provide the service or where required by law.</p>
 <h2>Data retention and deletion</h2>
-<p>We keep your data while your account is active. You can delete your account at any time in the app under <strong>Settings &rarr; Delete Account</strong>, which removes or anonymises your personal data. You may also request deletion by emailing <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+<p>We keep your data while your account is active. You can delete your account at any time in the app under <strong>Settings &rarr; Delete Account</strong>, which removes or anonymises your personal data. You may also request deletion by emailing <a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a>.</p>
 <h2>Security</h2>
 <p>All traffic between the app and our servers is encrypted in transit (HTTPS/WSS). Authentication tokens are stored in your device&rsquo;s secure keystore.</p>
 <h2>Children</h2>
@@ -401,7 +401,7 @@ _PRIVACY_BODY = """
 <h2>Changes</h2>
 <p>We may update this policy from time to time. Material changes will be reflected here with a new &ldquo;last updated&rdquo; date.</p>
 <h2>Contact</h2>
-<p>Questions? Email <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+<p>Questions? Email <a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a>.</p>
 """
 
 
@@ -430,7 +430,7 @@ _TERMS_BODY = """
 <h2>Governing law</h2>
 <p>These Terms are governed by the laws of India.</p>
 <h2>Contact</h2>
-<p>Questions? Email <a href='mailto:support@crixone.in'>support@crixone.in</a>.</p>
+<p>Questions? Email <a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a>.</p>
 """
 
 
