@@ -177,6 +177,7 @@ KillSignal=SIGTERM
 TimeoutStopSec=45
 Restart=always
 RestartSec=5
+LimitNOFILE=32768
 
 [Install]
 WantedBy=multi-user.target
@@ -217,6 +218,8 @@ else
 fi
 sudo ln -sf /etc/nginx/sites-available/crixone /etc/nginx/sites-enabled/crixone
 sudo rm -f /etc/nginx/sites-enabled/default
+sudo sed -i -E 's/^(\s*)worker_connections [0-9]+;/\1worker_connections 8192;/' /etc/nginx/nginx.conf
+grep -q '^worker_rlimit_nofile' /etc/nginx/nginx.conf || sudo sed -i '/^worker_processes/a worker_rlimit_nofile 32768;' /etc/nginx/nginx.conf
 sudo nginx -t
 sudo systemctl reload nginx
 
