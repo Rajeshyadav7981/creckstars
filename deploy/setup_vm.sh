@@ -68,6 +68,8 @@ if [ ! -f "$ENV_FILE" ]; then
     SIZING="4 15 5"
   fi
   read -r WORKERS POOL OVERFLOW <<< "$SIZING"
+  CORES="$(nproc)"
+  [ "$WORKERS" -gt "$CORES" ] && WORKERS="$CORES"
   sed -i -e "s|^WEB_CONCURRENCY=.*|WEB_CONCURRENCY=${WORKERS}|" \
          -e "s|^DB_POOL_SIZE=.*|DB_POOL_SIZE=${POOL}|" \
          -e "s|^DB_MAX_OVERFLOW=.*|DB_MAX_OVERFLOW=${OVERFLOW}|" "$ENV_FILE"
