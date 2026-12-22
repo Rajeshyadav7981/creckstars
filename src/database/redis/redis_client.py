@@ -23,7 +23,8 @@ class RedisClient:
             )
             if REDIS_URL and REDIS_URL.startswith("rediss://"):
                 kwargs["ssl_cert_reqs"] = "none"
-            self._pool = redis.from_url(REDIS_URL, **kwargs)
+            pool = redis.BlockingConnectionPool.from_url(REDIS_URL, timeout=5, **kwargs)
+            self._pool = redis.Redis.from_pool(pool)
         return self._pool
 
     async def close(self):
