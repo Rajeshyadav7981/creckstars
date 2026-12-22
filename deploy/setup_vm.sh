@@ -125,7 +125,7 @@ fi
 echo "postgres: max_connections=${PG_MAX_CONNS}, app role limit=${ROLE_LIMIT}, shared_buffers=${SHARED_BUFFERS}MB"
 
 REDIS_CONF=/etc/redis/redis.conf
-if [ -f "$REDIS_CONF" ]; then
+if sudo test -f "$REDIS_CONF"; then
   sudo sed -i -e '/^maxmemory /d' -e '/^maxmemory-policy /d' "$REDIS_CONF"
   printf 'maxmemory %smb\nmaxmemory-policy volatile-lru\n' "$REDIS_MAX" | sudo tee -a "$REDIS_CONF" >/dev/null
   sudo systemctl restart redis-server
