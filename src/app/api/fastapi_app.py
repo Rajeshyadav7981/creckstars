@@ -380,7 +380,7 @@ _PRIVACY_BODY = """
 <li><strong>Cricket activity</strong> &mdash; matches, scores, teams, tournaments, statistics, favourites and follows you create or interact with.</li>
 <li><strong>Diagnostics</strong> &mdash; anonymous crash and error logs to keep the app stable.</li>
 </ul>
-<p>We do <strong>not</strong> collect photos, contacts, or precise GPS location, and the app contains no advertising or third-party analytics trackers.</p>
+<p>We do <strong>not</strong> collect photos, contacts, or precise GPS location, and the Android app contains no advertising or third-party analytics trackers. Our website may show ads, as described under <strong>Advertising on the website</strong> below.</p>
 <h2>How we use your information</h2>
 <ul>
 <li>To create and secure your account and verify your phone number.</li>
@@ -391,7 +391,9 @@ _PRIVACY_BODY = """
 <h2>Phone verification</h2>
 <p>We verify your mobile number with a one-time password (OTP) sent by SMS through our messaging provider, Message Central (VerifyNow). Your number is shared with them solely to deliver that SMS, not for their own use.</p>
 <h2>Sharing</h2>
-<p>We do not sell your data and do not share it with third parties for advertising. We share data only with service providers who help us operate the app (such as the SMS provider above), as needed to provide the service or where required by law.</p>
+<p>We do not sell your data, and we do not give your account details or phone number to advertisers. We share data only with service providers who help us operate the app (such as the SMS provider above), as needed to provide the service or where required by law.</p>
+<h2>Advertising on the website</h2>
+<p>Our website (crixone.in and app.crixone.in) may show ads served by Google AdSense. Google and its partners use cookies to serve ads based on your visits to this and other websites. You can turn off personalised advertising at <a href='https://www.google.com/settings/ads'>Google Ads Settings</a>, and learn how Google uses data at <a href='https://policies.google.com/technologies/partner-sites'>policies.google.com/technologies/partner-sites</a>.</p>
 <h2>Data retention and deletion</h2>
 <p>We keep your data while your account is active. You can delete your account at any time in the app under <strong>Settings &rarr; Delete Account</strong>, which removes or anonymises your personal data. You may also request deletion by emailing <a href='mailto:crixone.in@gmail.com'>crixone.in@gmail.com</a>.</p>
 <h2>Security</h2>
@@ -436,7 +438,7 @@ _TERMS_BODY = """
 
 @app.get("/privacy", response_class=HTMLResponse)
 async def privacy_policy():
-    return HTMLResponse(_legal_html("Privacy Policy", "3 July 2026", _PRIVACY_BODY))
+    return HTMLResponse(_legal_html("Privacy Policy", "22 December 2026", _PRIVACY_BODY))
 
 
 @app.get("/terms", response_class=HTMLResponse)
