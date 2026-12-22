@@ -839,11 +839,9 @@ def robots_txt(request: Request):
 @app.get("/sitemap.xml", include_in_schema=False)
 def sitemap_xml(request: Request):
     from fastapi.responses import Response
-    from src.app.api.config import PUBLIC_BASE_URL, WEB_APP_URL
+    from src.app.api.config import PUBLIC_BASE_URL
     base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
     urls = [f"{base}/", f"{base}/privacy", f"{base}/terms"]
-    if WEB_APP_URL:
-        urls += [f"{WEB_APP_URL}/login", f"{WEB_APP_URL}/register"]
     body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
