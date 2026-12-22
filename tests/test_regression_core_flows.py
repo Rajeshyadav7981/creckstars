@@ -2,9 +2,20 @@
 with the wallet in the path, and points move exactly once per paid action."""
 import random
 
+import pytest
 from sqlalchemy import text
 
 from src.database.postgres.db import db
+
+
+@pytest.fixture(autouse=True, params=[True, False], ids=["points_on", "points_off"])
+def _points_mode(request, monkeypatch):
+    from src.app.api import config
+    monkeypatch.setattr(config, "POINTS_ENABLED", request.param)
+
+
+def _costs(wallet: dict) -> dict:
+    return wallet["costs"] if wallet["enabled"] else {k: 0 for k in wallet["costs"]}
 
 
 def _random_mobile() -> str:
@@ -104,7 +115,7 @@ async def test_quick_match_full_lifecycle_charges_once(client):
         team_a, players_a = await _team_with_players(client, headers, "Alpha")
         team_b, players_b = await _team_with_players(client, headers, "Bravo")
         wallet = await _wallet(client, headers)
-        start, cost = wallet["balance"], wallet["costs"]["match"]
+        start, cost = wallet["balance"], _costs(wallet)["match"]
 
         match = await _ok(await client.post("/api/matches", headers=headers, json={
             "team_a_id": team_a, "team_b_id": team_b, "overs": 1, "name": "Regression Friendly",
@@ -145,7 +156,8 @@ async def test_quick_match_full_lifecycle_charges_once(client):
         assert scorecard.status_code == 200, scorecard.text
 
         assert (await _wallet(client, headers))["balance"] == start - cost
-        assert await _ledger(user_id) == [("signup_bonus", start, None), ("match_create", -cost, match_id)]
+        charged = [("match_create", -cost, match_id)] if cost else []
+        assert await _ledger(user_id) == [("signup_bonus", start, None)] + charged
     finally:
         await _cleanup(user_id)
 
@@ -190,7 +202,7 @@ async def test_tournament_stage_flow_charges_per_started_match_and_refunds_on_re
     try:
         teams = [(await _team_with_players(client, headers, name, 2))[0] for name in ("North", "South", "East", "West")]
         wallet = await _wallet(client, headers)
-        start, costs = wallet["balance"], wallet["costs"]
+        start, costs = wallet["balance"], _costs(wallet)
 
         tournament = await _ok(await client.post("/api/tournaments", headers=headers, json={
             "name": "Regression League", "tournament_type": "league_knockout", "overs_per_match": 2,
@@ -240,7 +252,8 @@ async def test_tournament_stage_flow_charges_per_started_match_and_refunds_on_re
         )
         assert consistent[0][0] is True
         reasons = [r[0] for r in await _ledger(user_id)]
-        assert reasons.count("scheduled_match_start") == 3 and reasons.count("refund") == 3
+        expected = 3 if wallet["enabled"] else 0
+        assert reasons.count("scheduled_match_start") == expected and reasons.count("refund") == expected
     finally:
         await _cleanup(user_id)
 
