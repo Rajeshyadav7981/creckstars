@@ -80,10 +80,27 @@ async def _victim_world(client, headers):
         "(SELECT name FROM tournaments WHERE id = :t), (SELECT COUNT(*) FROM matches WHERE tournament_id = :t), "
         "(SELECT COUNT(*) FROM tournament_stages WHERE tournament_id = :t), "
         "(SELECT name FROM teams WHERE id = :a), (SELECT COUNT(*) FROM team_players WHERE team_id = :a), "
-        "(SELECT first_name FROM players WHERE id = :p)"
+        "(SELECT first_name FROM players WHERE id = :p), "
+        "(SELECT COALESCE(time_slot, '') FROM matches WHERE tournament_id = :t LIMIT 1), "
+        "(SELECT COUNT(*) FROM tournament_groups g JOIN tournament_stages st ON st.id = g.stage_id WHERE st.tournament_id = :t)"
     )
     params = {"m": mid, "t": tid, "a": team_a, "p": players_a[0]}
-    return attacks, snapshot_sql, params
+    def crossed(own_tid):
+        o = f"/api/tournaments/{own_tid}"
+        os_ = f"{o}/stages/{sid}"
+        return [
+            ("POST", f"{os_}/groups", groups),
+            ("POST", f"{os_}/swap-bracket", {"match_a_id": tmid, "match_b_id": tmid}),
+            ("POST", f"{os_}/generate-matches", None),
+            ("POST", f"{os_}/schedule-matches", {"schedule": [{"match_id": tmid, "time_slot": "hacked"}]}),
+            ("PUT", f"{os_}/qualification", {"top_n": 1}),
+            ("DELETE", os_, None),
+            ("POST", f"{os_}/reset", None),
+            ("POST", f"{o}/matches/{tmid}/override", {"winner_id": team_b, "reason": "hacked"}),
+            ("DELETE", f"{o}/matches/{tmid}", None),
+        ]
+
+    return attacks, snapshot_sql, params, crossed
 
 
 async def _send(client, method, path, body, headers):
@@ -94,7 +111,7 @@ async def test_other_users_and_guests_cannot_change_owned_data(client):
     owner_id, owner = await _register(client)
     attacker_id, attacker = await _register(client)
     try:
-        attacks, snapshot_sql, params = await _victim_world(client, owner)
+        attacks, snapshot_sql, params, crossed = await _victim_world(client, owner)
         before = [tuple(r) for r in await _sql(snapshot_sql, params)]
 
         leaks = []
@@ -105,6 +122,14 @@ async def test_other_users_and_guests_cannot_change_owned_data(client):
             as_other = await _send(client, method, path, body, attacker)
             if as_other.status_code not in (403, 404):
                 leaks.append(("other user", method, path, as_other.status_code, as_other.text[:120]))
+
+        own = await _ok(await client.post("/api/tournaments", headers=attacker, json={
+            "name": "Attacker Cup", "tournament_type": "league_knockout", "overs_per_match": 2,
+        }))
+        for method, path, body in crossed(own["id"]):
+            res = await _send(client, method, path, body, attacker)
+            if res.status_code not in (400, 403, 404):
+                leaks.append(("own tournament id, victim stage/match", method, path, res.status_code, res.text[:120]))
 
         assert not leaks, "\n".join(map(str, leaks))
         assert [tuple(r) for r in await _sql(snapshot_sql, params)] == before
