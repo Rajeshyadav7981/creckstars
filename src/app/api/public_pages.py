@@ -205,10 +205,10 @@ async def _tournament_page(tournament_id: int) -> str:
     status = {"completed": "Completed", "live": "Live", "in_progress": "In progress"}.get(t["status"], "Upcoming")
     facts = [status, f'{t["overs_per_match"]} overs a side', f'{(t["ball_type"] or "tennis").title()} ball', f'{len(teams)} teams']
     if t["location"]:
-        facts.append(esc(t["location"]))
+        facts.append(t["location"])
     if t["start_date"]:
-        facts.append(esc(t["start_date"] + (f' to {t["end_date"]}' if t["end_date"] else "")))
-    body = f'<p class="lead">{" &middot; ".join(facts)}</p>'
+        facts.append(t["start_date"] + (f' to {t["end_date"]}' if t["end_date"] else ""))
+    body = f'<p class="lead">{" &middot; ".join(esc(f) for f in facts)}</p>'
     if t["organizer_name"]:
         body += f'<p>Organised by {esc(t["organizer_name"])}</p>'
     if standings:

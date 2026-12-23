@@ -11,6 +11,7 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client):
         team_b, players_b = await _team_with_players(client, headers, "Seo Tigers")
         tournament = await _ok(await client.post("/api/tournaments", headers=headers, json={
             "name": "Seo Cup", "tournament_type": "league_knockout", "overs_per_match": 2,
+            "ball_type": "<script src=//x.y>", "location": "A & B <i>Ground",
         }))
         tid = tournament["id"]
         tcode = (await _sql("SELECT tournament_code FROM tournaments WHERE id = :t", {"t": tid}))[0][0]
@@ -59,6 +60,8 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client):
         cup = await client.get(f"/tournaments/seo-cup-{tcode}")
         assert cup.status_code == 200 and "Seo Cup" in cup.text
         assert f"/tournaments/seo-cup-{tcode}\"" in cup.text
+        assert "<script src=//x.y>" not in cup.text.lower() and "<i>Ground" not in cup.text
+        assert "A &amp; B &lt;i&gt;Ground" in cup.text and "&amp;amp;" not in cup.text
         assert "Seo Cup" in (await client.get("/tournaments")).text
 
         for path in ("/matches/nope-ZZZZZZZ", f"/tournaments/{code}", f"/matches/{tcode}"):
