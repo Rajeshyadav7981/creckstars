@@ -144,7 +144,7 @@ class TournamentStageService:
     async def generate_group_matches(session, tournament_id, stage_id):
         """Generate matches for a stage. Round-robin for group stages, knockout pairs for knockout stages."""
         stage = await TournamentStageRepository.get_stage_by_id(session, stage_id)
-        if not stage:
+        if not stage or stage.tournament_id != tournament_id:
             raise HTTPException(status_code=404, detail="Stage not found")
 
         tournament = await TournamentRepository.get_by_id(session, tournament_id)
