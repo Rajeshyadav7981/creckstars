@@ -4,12 +4,13 @@ import re
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import aliased
 
 from src.app.api.config import PUBLIC_BASE_URL, WEB_APP_URL
 from src.app.api.site_pages import shell
 from src.database.postgres.db import db
+from src.database.postgres.schemas.innings_schema import InningsSchema
 from src.database.postgres.schemas.match_schema import MatchSchema
 from src.database.postgres.schemas.team_schema import TeamSchema
 from src.database.postgres.schemas.tournament_schema import TournamentSchema
@@ -21,6 +22,7 @@ esc = html.escape
 PLAYED = ("live", "completed")
 PAGE_TTL = 60
 LIST_LIMIT = 5000
+MIN_OVERS = 4
 
 
 def slugify(text) -> str:
@@ -81,12 +83,16 @@ async def _cached_page(key: str, build):
 
 async def played_matches(session, limit=LIST_LIMIT):
     team_a, team_b = aliased(TeamSchema), aliased(TeamSchema)
+    bowled = (
+        select(InningsSchema.match_id).group_by(InningsSchema.match_id)
+        .having(func.sum(InningsSchema.total_overs) >= MIN_OVERS)
+    )
     rows = await session.execute(
         select(MatchSchema.match_code, team_a.name, team_b.name, MatchSchema.result_summary,
                MatchSchema.status, MatchSchema.match_date, MatchSchema.updated_at)
         .join(team_a, team_a.id == MatchSchema.team_a_id)
         .join(team_b, team_b.id == MatchSchema.team_b_id)
-        .where(MatchSchema.status.in_(PLAYED), MatchSchema.match_code.isnot(None))
+        .where(MatchSchema.status.in_(PLAYED), MatchSchema.match_code.isnot(None), MatchSchema.id.in_(bowled))
         .order_by(MatchSchema.id.desc()).limit(limit)
     )
     return rows.all()
@@ -188,7 +194,7 @@ async def _match_page(match_id: int) -> str:
     if tournament and tournament.tournament_code:
         trail.append((tournament.name, tournament_path(tournament.name, tournament.tournament_code)))
     head = _ld(event, trail + [(f"{team_a} vs {team_b}", path)])
-    if not innings:
+    if sum(i["total_overs"] or 0 for i in innings) < MIN_OVERS:
         head += '<meta name="robots" content="noindex"/>'
     return shell(title, desc, path, body, crumb, head)
 

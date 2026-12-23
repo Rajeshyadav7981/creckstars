@@ -4,7 +4,7 @@ import re
 from tests.test_regression_core_flows import _cleanup, _ok, _register, _sql, _team_with_players
 
 
-async def test_public_match_and_tournament_pages_carry_the_real_scores(client):
+async def test_public_match_and_tournament_pages_carry_the_real_scores(client, monkeypatch):
     user_id, headers = await _register(client)
     try:
         team_a, players_a = await _team_with_players(client, headers, "Seo <b>Lions")
@@ -38,9 +38,21 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client):
         for runs in (4, 6, 1):
             await _ok(await client.post(f"/api/matches/{mid}/score", headers=headers, json={"batsman_runs": runs}))
 
+        from src.app.api import public_pages
         from src.database.redis.match_cache import MatchCache
-        for key in (f"page:m:{mid}", "page:sitemap", "page:matches"):
-            await MatchCache.set_generic(key, None)
+
+        async def fresh():
+            for key in (f"page:m:{mid}", "page:sitemap", "page:matches"):
+                await MatchCache.set_generic(key, None)
+
+        await fresh()
+        short = await client.get(f"/matches/{code}")
+        assert "11/0" in short.text and 'name="robots" content="noindex"' in short.text
+        assert code not in (await client.get("/sitemap.xml")).text
+        assert code not in (await client.get("/matches")).text
+
+        monkeypatch.setattr(public_pages, "MIN_OVERS", 0)
+        await fresh()
 
         page = await client.get(f"/matches/anything-{code.lower()}")
         assert page.status_code == 200
