@@ -1,0 +1,21 @@
+[Unit]
+Description=CRIXONE API (%i)
+After=network-online.target postgresql.service redis-server.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=crixone
+WorkingDirectory=/home/crixone/slots/%i
+EnvironmentFile=/home/crixone/creckstars/.env
+EnvironmentFile=/home/crixone/slots/%i.port
+Environment=PATH=/home/crixone/slots/%i/venv/bin:/usr/bin:/bin
+ExecStart=/home/crixone/slots/%i/venv/bin/uvicorn src.app.api.fastapi_app:app --host 127.0.0.1 --port ${PORT}
+KillSignal=SIGTERM
+TimeoutStopSec=45
+Restart=always
+RestartSec=5
+LimitNOFILE=32768
+
+[Install]
+WantedBy=multi-user.target
