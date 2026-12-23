@@ -108,7 +108,8 @@ async def get_commentary(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user_optional),
 ):
-    cache_key = f"comm:{match_id}:{innings_number}:{limit}:{offset}"
+    version = await MatchCache.get_generic(f"commv:{match_id}") or 0
+    cache_key = f"comm:{match_id}:{version}:{innings_number}:{limit}:{offset}"
     cached = await MatchCache.get_generic(cache_key)
     if cached:
         return cached
