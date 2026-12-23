@@ -1,3 +1,4 @@
+import time
 import asyncio as _asyncio
 from src.utils.background_tasks import fire_and_forget as _fire_and_forget
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -30,6 +31,10 @@ async def _check_match_owner(session, match_id: int, user_id: int):
     return match
 
 
+async def _bump_commentary(match_id: int):
+    await MatchCache.set_generic(f"commv:{match_id}", time.time_ns(), ttl=3600)
+
+
 async def _refresh_cache(session, match_id: int):
     """Fast cache refresh on the hot path after scoring mutations.
 
@@ -39,6 +44,7 @@ async def _refresh_cache(session, match_id: int):
     repopulate it lazily. Rebuilding the scorecard on every delivery
     turned out to be the dominant cost (~2s per ball) and is wasted work.
     """
+    await _bump_commentary(match_id)
     try:
         live = await ScorecardService.get_live_state(session, match_id)
         is_completed = live and live.get("status") == "completed"
@@ -112,6 +118,7 @@ async def score_delivery(
 ):
     await _check_match_owner(session, match_id, user.id)
     result = await ScoringService.record_delivery(session, match_id, user.id, req.model_dump())
+    await _bump_commentary(match_id)
     # Fire-and-forget: refresh cache in the background without blocking
     # the worker (FastAPI BackgroundTasks would serialize on a single worker).
     _fire_and_forget(_refresh_cache_background(match_id), name=f"score_refresh_{match_id}")

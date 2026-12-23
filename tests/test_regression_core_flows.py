@@ -347,3 +347,34 @@ async def test_all_out_side_is_charged_full_overs_in_net_run_rate(client):
         assert {row["team_id"]: row["nrr"] for row in groups[0]["standings"]} == expected
     finally:
         await _cleanup(user_id)
+
+
+async def test_commentary_shows_each_ball_straight_after_it_is_scored(client):
+    user_id, headers = await _register(client)
+    try:
+        team_a, players_a = await _team_with_players(client, headers, "Comm A")
+        team_b, players_b = await _team_with_players(client, headers, "Comm B")
+        match = await _ok(await client.post("/api/matches", headers=headers, json={
+            "team_a_id": team_a, "team_b_id": team_b, "overs": 2,
+        }))
+        mid = match["id"]
+        await _ok(await client.post(f"/api/matches/{mid}/toss", headers=headers,
+                                    json={"toss_winner_id": team_a, "toss_decision": "bat"}))
+        for team_id, players in ((team_a, players_a), (team_b, players_b)):
+            await _ok(await client.post(f"/api/matches/{mid}/squads", headers=headers, json={
+                "team_id": team_id, "players": [{"player_id": p, "batting_order": i + 1} for i, p in enumerate(players)],
+            }))
+        await _ok(await client.post(f"/api/matches/{mid}/start-innings", headers=headers, json={
+            "batting_team_id": team_a, "striker_id": players_a[0], "non_striker_id": players_a[1], "bowler_id": players_b[0],
+        }))
+
+        async def commentary():
+            return await _ok(await client.get(f"/api/matches/{mid}/commentary", params={"innings_number": 1, "limit": 20, "offset": 0}))
+
+        for ball in range(1, 4):
+            await _ok(await client.post(f"/api/matches/{mid}/score", headers=headers, json={"batsman_runs": ball}))
+            assert len(await commentary()) == ball
+        await _ok(await client.post(f"/api/matches/{mid}/undo", headers=headers))
+        assert len(await commentary()) == 2
+    finally:
+        await _cleanup(user_id)
