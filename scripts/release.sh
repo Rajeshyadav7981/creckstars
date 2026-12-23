@@ -65,7 +65,7 @@ switch_to() {
 }
 
 deploy() {
-  local old new dir commit
+  local old new dir commit py
   old="$(active_slot)"
   new="$([ "$old" = legacy ] && echo green || other_of "$old")"
   dir="$SLOTS/$new"
@@ -84,7 +84,11 @@ deploy() {
   [ -e "$dir/uploads" ] || ln -s "$REPO/uploads" "$dir/uploads"
   echo "PORT=$(port_of "$new")" > "$SLOTS/$new.port"
 
-  [ -x "$dir/venv/bin/python" ] || python3 -m venv "$dir/venv"
+  if [ ! -x "$dir/venv/bin/pip" ]; then
+    rm -rf "$dir/venv"
+    py="$REPO/venv/bin/python"; [ -x "$py" ] || py=python3
+    "$py" -m venv "$dir/venv" || die "could not create the Python environment; still serving ${old}"
+  fi
   "$dir/venv/bin/pip" install -q --disable-pip-version-check -r "$dir/requirements.txt" || die "dependency install failed; still serving ${old}"
 
   ( cd "$dir" && ./venv/bin/python -c "import src.app.api.fastapi_app" ) >/dev/null 2>"$SLOTS/import.err" \
