@@ -35,6 +35,7 @@ class ScorecardService:
             "result": match.result_summary,
             "winner_id": match.winner_id,
             "overs": match.overs,
+            "match_code": match.match_code,
             "team_a_id": match.team_a_id,
             "team_b_id": match.team_b_id,
             "team_a_name": team_name_map.get(match.team_a_id, ""),

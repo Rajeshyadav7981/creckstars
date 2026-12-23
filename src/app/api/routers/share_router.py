@@ -16,7 +16,7 @@ Flow for shared link:
           - "Open in App" fallback button
 """
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from src.app.api.config import (
     APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT, WEB_APP_URL,
@@ -367,6 +367,38 @@ async def share_player(request: Request, player_id: int):
         deep_link_path=f"player/{player_id}",
         download_url=_get_download_url(request),
     )
+
+
+def _code_of(slug: str) -> str:
+    return slug.rsplit("-", 1)[-1].upper()[:10]
+
+
+async def _id_by_code(schema, column, slug: str):
+    from sqlalchemy import select
+    from src.database.postgres.db import db
+    async with db.AsyncSessionLocal() as session:
+        found = (await session.execute(select(schema.id).where(column == _code_of(slug)))).scalar_one_or_none()
+    if found is None:
+        raise HTTPException(status_code=404, detail="Link not found")
+    return found
+
+
+@router.get("/m/{slug}", response_class=HTMLResponse)
+async def share_match_by_code(request: Request, slug: str):
+    from src.database.postgres.schemas.match_schema import MatchSchema
+    return await share_match(request, await _id_by_code(MatchSchema, MatchSchema.match_code, slug))
+
+
+@router.get("/m/{slug}/scorecard", response_class=HTMLResponse)
+async def share_scorecard_by_code(request: Request, slug: str):
+    from src.database.postgres.schemas.match_schema import MatchSchema
+    return await share_scorecard(request, await _id_by_code(MatchSchema, MatchSchema.match_code, slug))
+
+
+@router.get("/t/{slug}", response_class=HTMLResponse)
+async def share_tournament_by_code(request: Request, slug: str):
+    from src.database.postgres.schemas.tournament_schema import TournamentSchema
+    return await share_tournament(request, await _id_by_code(TournamentSchema, TournamentSchema.tournament_code, slug))
 
 
 # ─── Android App Links verification ──────────────────────────────────────────
