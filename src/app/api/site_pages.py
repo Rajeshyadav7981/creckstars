@@ -64,7 +64,8 @@ tr:last-child td{border-bottom:0}
 .band a{display:inline-block;background:#fff;color:var(--blue-d);font-weight:700;padding:11px 22px;border-radius:999px}
 footer{margin-top:56px;border-top:1px solid var(--line);padding:22px 0 34px;font-size:13.5px;color:var(--muted)}
 footer a{color:var(--body);margin-right:16px;display:inline-block;margin-bottom:6px}
-@media(max-width:560px){h1{font-size:27px}.links a:not(.cta){display:none}}
+.num{text-align:right;white-space:nowrap}.sub{display:block;font-size:12.5px;color:var(--muted)}.scroll{overflow-x:auto}
+@media(max-width:560px){h1{font-size:27px}.links a:not(.cta){display:none}th,td{padding:8px 8px}}
 """
 
 ADSENSE_TAG = (
@@ -73,32 +74,40 @@ ADSENSE_TAG = (
 )
 
 
-def _render(slug: str) -> str:
-    title, desc = PAGES[slug]
-    with open(os.path.join(_DIR, slug.split("/")[-1] + ".html"), encoding="utf-8") as fh:
-        body = fh.read()
+def shell(title: str, desc: str, path: str, body: str, crumb: str = "", head: str = "") -> str:
     start = f"{WEB_APP_URL}/register" if WEB_APP_URL else "/"
-    crumb = '<div class="crumb"><a href="/">Home</a> &rsaquo; <a href="/guides">Guides</a></div>' if "/" in slug else ""
     return (
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>'
         '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
         f"<title>{title} &mdash; CRIXONE</title>"
         f'<meta name="description" content="{desc}"/>'
-        f'<link rel="canonical" href="{PUBLIC_BASE_URL}/{slug}"/>'
+        f'<link rel="canonical" href="{PUBLIC_BASE_URL}/{path}"/>'
+        f'<meta property="og:title" content="{title}"/><meta property="og:description" content="{desc}"/>'
+        f'<meta property="og:url" content="{PUBLIC_BASE_URL}/{path}"/><meta property="og:image" content="{PUBLIC_BASE_URL}/logo.png"/>'
+        '<meta property="og:site_name" content="CRIXONE"/><meta property="og:type" content="website"/>'
         '<meta name="theme-color" content="#F4F9FF"/>'
         '<link rel="icon" type="image/png" href="/favicon.png"/>'
-        f"<style>{_CSS}</style>{ADSENSE_TAG}</head><body>"
+        f"<style>{_CSS}</style>{ADSENSE_TAG}{head}</head><body>"
         '<header><div class="wrap nav"><a href="/" class="brand"><img src="/logo.png" alt="CRIXONE logo" width="34" height="34"/>CRIXONE</a>'
-        '<nav class="links"><a href="/guides">Guides</a><a href="/about">About</a><a href="/contact">Contact</a>'
+        '<nav class="links"><a href="/matches">Matches</a><a href="/tournaments">Tournaments</a><a href="/guides">Guides</a>'
         f'<a class="cta" href="{start}">Start scoring</a></nav></div></header>'
         f'<main><div class="wrap">{crumb}<h1>{title}</h1>{body}'
         '<div class="band"><h2>Score your next match on CRIXONE</h2>'
         "<p>Free ball-by-ball scoring, scorecards and tournament tables in any browser.</p>"
         f'<a href="{start}">Start scoring free</a></div></div></main>'
-        '<footer><div class="wrap"><a href="/">Home</a><a href="/guides">Guides</a><a href="/about">About</a>'
+        '<footer><div class="wrap"><a href="/">Home</a><a href="/matches">Matches</a><a href="/tournaments">Tournaments</a>'
+        '<a href="/guides">Guides</a><a href="/about">About</a>'
         '<a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a>'
         "<div>&copy; 2026 CRIXONE. All rights reserved.</div></div></footer></body></html>"
     )
+
+
+def _render(slug: str) -> str:
+    title, desc = PAGES[slug]
+    with open(os.path.join(_DIR, slug.split("/")[-1] + ".html"), encoding="utf-8") as fh:
+        body = fh.read()
+    crumb = '<div class="crumb"><a href="/">Home</a> &rsaquo; <a href="/guides">Guides</a></div>' if "/" in slug else ""
+    return shell(title, desc, slug, body, crumb)
 
 
 def _page(slug: str):

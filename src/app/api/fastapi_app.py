@@ -307,6 +307,8 @@ app.include_router(main_router)
 
 from src.app.api.site_pages import router as site_pages_router, PAGES as SITE_PAGES, ADSENSE_TAG
 app.include_router(site_pages_router)
+from src.app.api.public_pages import router as public_pages_router, sitemap_paths
+app.include_router(public_pages_router)
 
 # Serve uploaded files
 os.makedirs(UPLOADS_DIR, exist_ok=True)
@@ -520,12 +522,14 @@ def robots_txt(request: Request):
 
 
 @app.get("/sitemap.xml", include_in_schema=False)
-def sitemap_xml(request: Request):
+async def sitemap_xml(request: Request):
     from fastapi.responses import Response
     from src.app.api.config import PUBLIC_BASE_URL
     base = PUBLIC_BASE_URL or str(request.base_url).rstrip("/")
-    urls = [f"{base}/", *(f"{base}/{slug}" for slug in SITE_PAGES), f"{base}/privacy", f"{base}/terms"]
-    body = "".join(f"<url><loc>{u}</loc></url>" for u in urls)
+    paths = [("", None), *((slug, None) for slug in SITE_PAGES), ("privacy", None), ("terms", None), *await sitemap_paths()]
+    body = "".join(
+        f"<url><loc>{base}/{path}</loc>" + (f"<lastmod>{day}</lastmod>" if day else "") + "</url>" for path, day in paths
+    )
     return Response(
         f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>',
         media_type="application/xml",

@@ -19,7 +19,7 @@ Flow for shared link:
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from src.app.api.config import (
-    APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT, WEB_APP_URL,
+    APP_SCHEME, APP_PACKAGE_NAME, APP_SHA256_FINGERPRINT, PUBLIC_BASE_URL, WEB_APP_URL,
     get_app_version_info, get_store_url,
 )
 from src.utils.logger import get_logger
@@ -95,7 +95,7 @@ def _build_redirect_html(
     import html as _html
     title = _html.escape(title or "")
     description = _html.escape(description or "")
-    og_image = _html.escape(og_image or "", quote=True)
+    og_image = _html.escape(og_image or f"{PUBLIC_BASE_URL}/logo.png", quote=True)
     if WEB_APP_URL:
         web_url = _html.escape(f"{WEB_APP_URL}/{deep_link_path}", quote=True)
         return f"""<!DOCTYPE html>
