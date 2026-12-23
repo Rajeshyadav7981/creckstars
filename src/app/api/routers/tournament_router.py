@@ -423,6 +423,16 @@ async def remove_team_from_tournament(
 
 # Stage Management Endpoints
 
+async def _require_owner(session, tournament_id: int, user_id: int):
+    from src.database.postgres.repositories.tournament_repository import TournamentRepository
+    t = await TournamentRepository.get_by_id(session, tournament_id)
+    if not t:
+        raise HTTPException(status_code=404, detail="Tournament not found")
+    if t.created_by != user_id:
+        raise HTTPException(status_code=403, detail="Only the tournament creator can do this")
+    return t
+
+
 @router.post("/{tournament_id}/stages")
 async def setup_stages(
     tournament_id: int,
@@ -430,6 +440,7 @@ async def setup_stages(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user),
 ):
+    await _require_owner(session, tournament_id, user.id)
     stages_config = [{"name": s.name, "label": s.label, "qualification_rule": s.qualification_rule} for s in req.stages]
     stages = await TournamentStageService.setup_stages(session, tournament_id, stages_config)
     from src.utils.cache import invalidate as _invalidate_cache
@@ -475,6 +486,7 @@ async def setup_groups(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user),
 ):
+    await _require_owner(session, tournament_id, user.id)
     groups_config = [{"name": g.name, "team_ids": g.team_ids} for g in req.groups]
     groups = await TournamentStageService.setup_groups(session, tournament_id, stage_id, groups_config)
     from src.utils.cache import invalidate as _invalidate_cache
@@ -551,6 +563,7 @@ async def generate_matches(
     session: AsyncSession = Depends(get_async_db),
     user=Depends(get_current_user),
 ):
+    await _require_owner(session, tournament_id, user.id)
     matches = await TournamentStageService.generate_group_matches(session, tournament_id, stage_id)
     # New fixtures are visible — kill the cached tournament detail.
     from src.utils.cache import invalidate as _invalidate_cache
@@ -578,6 +591,7 @@ async def schedule_matches(
     user=Depends(get_current_user),
 ):
     """Bulk update match dates/times for matches in a stage."""
+    await _require_owner(session, tournament_id, user.id)
     updated = []
     for item in req.schedule:
         match = await MatchRepository.get_by_id(session, item.match_id)
@@ -609,6 +623,7 @@ async def update_qualification_rule(
     user=Depends(get_current_user),
 ):
     """Update the qualification rule (top_n) for a stage."""
+    await _require_owner(session, tournament_id, user.id)
     top_n = req.top_n
     stage = await TournamentStageRepository.get_stage_by_id(session, stage_id)
     if not stage or stage.tournament_id != tournament_id:
