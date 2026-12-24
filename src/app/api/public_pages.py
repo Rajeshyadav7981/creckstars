@@ -58,7 +58,8 @@ def _num(value) -> str:
 def _ld(event: dict, trail) -> str:
     event.setdefault("eventStatus", "https://schema.org/EventScheduled")
     event.setdefault("image", f"{PUBLIC_BASE_URL}/logo.png")
-    event.setdefault("performer", event["competitor"])
+    if event["competitor"]:
+        event["performer"] = event["competitor"]
     event.setdefault("organizer", {"@type": "Organization", "name": "CRIXONE", "url": PUBLIC_BASE_URL})
     event["organizer"].setdefault("url", event["url"])
     crumbs = {
