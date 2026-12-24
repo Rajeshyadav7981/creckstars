@@ -463,10 +463,10 @@ async def root(request: Request):
     store = APP_DOWNLOAD_URL
     play = f'<a href="{store}" class="btn btn-g btn-lg">Get it on Google Play</a>' if store else ""
     if web:
-        nav_auth = f'<a href="{web}/login" class="btn-t">Log in</a><a href="{web}/register" class="btn btn-p btn-sm">Sign up free</a>'
-        hero_ctas = f'<a href="{web}/register" class="btn btn-p btn-lg">Sign up free</a><a href="{web}/login" class="btn btn-g btn-lg">Log in</a>' + play
+        nav_auth = f'<a href="{web}" class="btn-t">Open app</a><a href="{web}/login" class="btn-t">Log in</a><a href="{web}/register" class="btn btn-p btn-sm">Sign up free</a>'
+        hero_ctas = f'<a href="{web}/register" class="btn btn-p btn-lg">Sign up free</a><a href="{web}" class="btn btn-g btn-lg">Open the app</a>' + play
         band_ctas = f'<a href="{web}/register" class="btn btn-w btn-lg">Create free account</a><a href="{web}/login" class="btn btn-o btn-lg">Log in</a>'
-        foot_links = f'<a class="l" href="{web}/register">Sign up</a><a class="l" href="{web}/login">Log in</a>'
+        foot_links = f'<a class="l" href="{web}">Open the app</a><a class="l" href="{web}/register">Sign up</a><a class="l" href="{web}/login">Log in</a>'
         foot_links += f'<a class="l" href="{store}">Android app</a>' if store else ""
         platform_note = "On the web and on Android" if store else "Works in any browser &middot; Android app coming soon"
         step1 = "Open CRIXONE in your browser" + (" or install the Android app" if store else "") + ", enter your mobile number and verify it with the OTP."
