@@ -77,6 +77,8 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client, m
         assert "http-equiv=\"refresh\"" not in text and "location.replace" not in text
         blocks = [json.loads(b) for b in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text)]
         assert {b["@type"] for b in blocks} == {"SportsEvent", "BreadcrumbList"}
+        wanted = ("description", "eventStatus", "image", "performer", "organizer")
+        assert all(blocks[0].get(k) for k in wanted) and "url" in blocks[0]["organizer"]
 
         sitemap = (await client.get("/sitemap.xml")).text
         assert f"/matches/{slug}</loc><lastmod>" in sitemap
@@ -88,6 +90,8 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client, m
         assert "<script src=//x.y>" not in cup.text.lower() and "<i>Ground" not in cup.text
         assert "A &amp; B &lt;i&gt;Ground" in cup.text and "&amp;amp;" not in cup.text
         assert "Seo Cup" in (await client.get("/tournaments")).text
+        event = json.loads(re.findall(r'<script type="application/ld\+json">(.*?)</script>', cup.text)[0])
+        assert all(event.get(k) for k in wanted) and "url" in event["organizer"]
 
         for path in ("/matches/nope-ZZZZZZZ", f"/tournaments/{code}", f"/matches/{tcode}"):
             assert (await client.get(path)).status_code == 404, path
