@@ -21,6 +21,12 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client, m
         mid = match["id"]
         code = (await _sql("SELECT match_code FROM matches WHERE id = :m", {"m": mid}))[0][0]
 
+        from src.database.redis.match_cache import MatchCache
+        for key in ("page:upcoming", "page:live"):
+            await MatchCache.set_generic(key, None)
+        listed = await client.get("/upcoming")
+        assert listed.status_code == 200 and "Seo Tigers" in listed.text and "<b>Lions" not in listed.text
+
         upcoming = await client.get(f"/matches/{code}")
         assert upcoming.status_code == 200
         assert 'name="robots" content="noindex"' in upcoming.text
@@ -44,6 +50,13 @@ async def test_public_match_and_tournament_pages_carry_the_real_scores(client, m
         async def fresh():
             for key in (f"page:m:{mid}", "page:sitemap", "page:matches"):
                 await MatchCache.set_generic(key, None)
+
+        await MatchCache.set_generic("page:live", None)
+        live = await client.get("/live")
+        assert live.status_code == 200 and f"-{code}\"" in live.text
+        home = (await client.get("/")).text
+        assert all(f'href="/{p}"' in home for p in ("live", "upcoming", "matches", "tournaments"))
+        assert '"@type": "WebSite"' in home and '"@type": "Organization"' in home
 
         await fresh()
         short = await client.get(f"/matches/{code}")

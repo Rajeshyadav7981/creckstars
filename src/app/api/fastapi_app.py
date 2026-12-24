@@ -486,12 +486,17 @@ async def root(request: Request):
         start_a = "Tap &ldquo;Get it on Google Play&rdquo;, install it, then sign up with your mobile number."
         devices_a = "Android phones, through Google Play."
         desc_tail = "Free on Google Play."
-    ld = _json.dumps({
+    ld = _json.dumps([{
+        "@context": "https://schema.org", "@type": "WebSite", "name": "CRIXONE", "alternateName": "Crixone", "url": base + "/",
+    }, {
+        "@context": "https://schema.org", "@type": "Organization", "name": "CRIXONE", "url": base + "/",
+        "logo": base + "/logo.png", "email": "crixone.in@gmail.com",
+    }, {
         "@context": "https://schema.org", "@type": "WebApplication", "name": "CRIXONE",
         "url": base + "/", "applicationCategory": "SportsApplication", "operatingSystem": "Web, Android",
         "description": "Live ball-by-ball cricket scoring, tournament management, team stats and leaderboards.",
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR"},
-    })
+    }])
     html = _LANDING_TEMPLATE
     for key, value in {
         "BASE": base, "LD": ld, "DESC_TAIL": desc_tail, "NAV_AUTH": nav_auth, "HERO_CTAS": hero_ctas,

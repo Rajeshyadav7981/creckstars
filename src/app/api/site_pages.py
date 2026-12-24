@@ -38,7 +38,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.82);backdrop
 .nav{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--ink)}
 .brand img{width:34px;height:34px;border-radius:10px}
-.links{display:flex;align-items:center;gap:20px;font-size:14.5px;font-weight:600}
+.links{display:flex;align-items:center;gap:16px;font-size:14.5px;font-weight:600}
 .links a{color:var(--body)}
 .cta{background:linear-gradient(135deg,var(--sky),var(--blue) 55%,var(--blue-d));color:#fff!important;padding:9px 18px;border-radius:999px;font-weight:700;white-space:nowrap}
 main{padding:44px 0 20px}
@@ -89,13 +89,15 @@ def shell(title: str, desc: str, path: str, body: str, crumb: str = "", head: st
         '<link rel="icon" type="image/png" href="/favicon.png"/>'
         f"<style>{_CSS}</style>{ADSENSE_TAG}{head}</head><body>"
         '<header><div class="wrap nav"><a href="/" class="brand"><img src="/logo.png" alt="CRIXONE logo" width="34" height="34"/>CRIXONE</a>'
-        '<nav class="links"><a href="/matches">Matches</a><a href="/tournaments">Tournaments</a><a href="/guides">Guides</a>'
+        '<nav class="links"><a href="/live">Live scores</a><a href="/upcoming">Upcoming</a><a href="/matches">Results</a>'
+        '<a href="/tournaments">Tournaments</a><a href="/guides">Guides</a>'
         f'<a class="cta" href="{start}">Start scoring</a></nav></div></header>'
         f'<main><div class="wrap">{crumb}<h1>{title}</h1>{body}'
         '<div class="band"><h2>Score your next match on CRIXONE</h2>'
         "<p>Free ball-by-ball scoring, scorecards and tournament tables in any browser.</p>"
         f'<a href="{start}">Start scoring free</a></div></div></main>'
-        '<footer><div class="wrap"><a href="/">Home</a><a href="/matches">Matches</a><a href="/tournaments">Tournaments</a>'
+        '<footer><div class="wrap"><a href="/">Home</a><a href="/live">Live scores</a><a href="/upcoming">Upcoming matches</a>'
+        '<a href="/matches">Results</a><a href="/tournaments">Tournaments</a>'
         '<a href="/guides">Guides</a><a href="/about">About</a>'
         '<a href="/contact">Contact</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of use</a>'
         "<div>&copy; 2026 CRIXONE. All rights reserved.</div></div></footer></body></html>"
