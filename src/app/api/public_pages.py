@@ -56,6 +56,11 @@ def _num(value) -> str:
 
 
 def _ld(event: dict, trail) -> str:
+    event.setdefault("eventStatus", "https://schema.org/EventScheduled")
+    event.setdefault("image", f"{PUBLIC_BASE_URL}/logo.png")
+    event.setdefault("performer", event["competitor"])
+    event.setdefault("organizer", {"@type": "Organization", "name": "CRIXONE", "url": PUBLIC_BASE_URL})
+    event["organizer"].setdefault("url", event["url"])
     crumbs = {
         "@context": "https://schema.org", "@type": "BreadcrumbList",
         "itemListElement": [
@@ -286,7 +291,7 @@ async def _tournament_page(tournament_id: int) -> str:
     crumb = '<div class="crumb"><a href="/">Home</a> &rsaquo; <a href="/tournaments">Tournaments</a></div>'
     event = {
         "@context": "https://schema.org", "@type": "SportsEvent", "sport": "Cricket", "name": t["name"],
-        "url": f"{PUBLIC_BASE_URL}/{path}",
+        "url": f"{PUBLIC_BASE_URL}/{path}", "description": f'{t["name"]}: points table, results and fixtures.',
         "competitor": [{"@type": "SportsTeam", "name": n} for n in teams.values()],
     }
     if t["start_date"]:
