@@ -98,6 +98,36 @@ async def played_matches(session, limit=LIST_LIMIT):
     return rows.all()
 
 
+async def scheduled_matches(session, statuses, limit=100):
+    team_a, team_b = aliased(TeamSchema), aliased(TeamSchema)
+    rows = await session.execute(
+        select(MatchSchema.match_code, team_a.name, team_b.name, MatchSchema.match_date, MatchSchema.time_slot,
+               MatchSchema.overs, TournamentSchema.name, TournamentSchema.tournament_code)
+        .join(team_a, team_a.id == MatchSchema.team_a_id)
+        .join(team_b, team_b.id == MatchSchema.team_b_id)
+        .outerjoin(TournamentSchema, TournamentSchema.id == MatchSchema.tournament_id)
+        .where(MatchSchema.status.in_(statuses), MatchSchema.match_code.isnot(None))
+        .order_by(MatchSchema.match_date.asc().nulls_last(), MatchSchema.id.desc()).limit(limit)
+    )
+    return rows.all()
+
+
+def _schedule_rows(rows, link: bool):
+    out = []
+    for code, a, b, date, slot, overs, cup, cup_code in rows:
+        label = esc(f"{a} vs {b}")
+        if link:
+            label = f'<a href="/{match_path(a, b, code)}">{label}</a>'
+        cup_link = f'<a href="/{tournament_path(cup, cup_code)}">{esc(cup)}</a>' if cup and cup_code else ""
+        when = " ".join(p for p in (date.strftime("%d %B %Y") if date else "", esc(slot or "")) if p)
+        out.append(f'<tr><td>{label}<span class="sub">{overs} overs a side</span></td><td>{cup_link}<span class="sub">{when}</span></td></tr>')
+    return out
+
+
+_MORE = ('<p>See <a href="/matches">recent match results</a>, <a href="/tournaments">tournaments</a> '
+         'or <a href="/upcoming">upcoming matches</a>.</p>')
+
+
 async def listed_tournaments(session, limit=LIST_LIMIT):
     rows = await session.execute(
         select(TournamentSchema.tournament_code, TournamentSchema.name, TournamentSchema.location,
@@ -114,7 +144,7 @@ async def sitemap_paths():
         return cached
     async with db.AsyncSessionLocal() as session:
         day = lambda stamp: stamp.date().isoformat() if stamp else None
-        paths = [("matches", None), ("tournaments", None)]
+        paths = [("live", None), ("upcoming", None), ("matches", None), ("tournaments", None)]
         paths += [(tournament_path(r[1], r[0]), day(r[4])) for r in await listed_tournaments(session)]
         paths += [(match_path(r[1], r[2], r[0]), day(r[6])) for r in await played_matches(session)]
     await MatchCache.set_generic("page:sitemap", paths, ttl=600)
@@ -290,10 +320,32 @@ async def matches_index():
             f'<td>{esc(result or ("Live now" if status == "live" else ""))}</td></tr>'
             for code, a, b, result, status, date, _ in rows
         ]
-        body = '<p class="lead">Scorecards of recent cricket matches scored ball by ball on CRIXONE.</p>'
+        body = '<p class="lead">Results and full scorecards of recent cricket matches scored ball by ball on CRIXONE.</p>'
         body += _table(["Match", "Result"], items) if items else "<p>No matches have been scored yet.</p>"
-        return shell("Cricket match scorecards", "Recent local cricket match results and full scorecards scored on CRIXONE.", "matches", body)
+        return shell("Cricket match results and scorecards", "Recent local cricket match results with full scorecards, scored ball by ball on CRIXONE.", "matches", body)
     return await _cached_page("page:matches", build)
+
+
+@router.get("/live", response_class=HTMLResponse)
+async def live_index():
+    async def build():
+        async with db.AsyncSessionLocal() as session:
+            rows = _schedule_rows(await scheduled_matches(session, ("live",)), link=True)
+        body = '<p class="lead">Local cricket matches being scored ball by ball on CRIXONE right now.</p>'
+        body += _table(["Match", "Tournament"], rows) if rows else "<p>No match is live at the moment.</p>"
+        return shell("Live cricket scores", "Live scores of local cricket matches being scored ball by ball on CRIXONE right now.", "live", body + _MORE)
+    return await _cached_page("page:live", build)
+
+
+@router.get("/upcoming", response_class=HTMLResponse)
+async def upcoming_index():
+    async def build():
+        async with db.AsyncSessionLocal() as session:
+            rows = _schedule_rows(await scheduled_matches(session, ("upcoming", "toss")), link=False)
+        body = '<p class="lead">Local cricket matches and tournament fixtures scheduled on CRIXONE.</p>'
+        body += _table(["Match", "Tournament"], rows) if rows else "<p>No upcoming matches are scheduled yet.</p>"
+        return shell("Upcoming cricket matches", "Upcoming local cricket matches and tournament fixtures scheduled on CRIXONE.", "upcoming", body + _MORE)
+    return await _cached_page("page:upcoming", build)
 
 
 @router.get("/tournaments", response_class=HTMLResponse)
